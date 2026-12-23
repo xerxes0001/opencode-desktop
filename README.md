@@ -38,7 +38,8 @@ The server must be an OpenCode 2 server with HTTP Basic auth (verified live agai
 
 - **Server profiles** are runtime data: name, normalized origin URL, username, and an active-profile pointer.
 - **Passwords** are stored only in this browser's `localStorage` for the browser-target build and are sent only in the `Authorization: Basic …` header to the configured server. They never appear in URLs, logs, fixtures or source. Streaming uses `fetch` with an Authorization header, not `EventSource`.
-- **Other local state** (settings, drafts, review comment/viewed state) also uses a small storage adapter over `localStorage`.
+- **Other local state** (settings, review comment/viewed state, drafts and attachment data) also uses a small storage adapter over `localStorage`.
+- **Drafts and attachments** persist per conversation (and for the new-conversation draft) across failures, reloads and route changes. Each draft plus its attachments is limited to **2 MB measured as serialized UTF-16 JSON bytes** (`JSON.stringify(value).length * 2`), chosen to fit comfortably inside the typical ~5 MB origin-wide `localStorage` quota shared with profiles, settings, review data and other drafts. Over-limit or failed writes keep the in-memory draft usable and show a visible inline warning rather than silently dropping it.
 
 > **Privacy caveat — browser storage is not a secure vault.** `localStorage` is readable by any script running on the same app origin and is not encrypted at rest. Use the browser build on a trusted laptop/profile, avoid shared kiosk browsers, and clear site data to remove saved servers and passwords. When wrapping the app in Tauri, move secrets to the Tauri Store plugin backed by the OS keyring/secure storage rather than leaving them in web storage.
 
@@ -50,10 +51,11 @@ The app never reaches a server until you add and activate a profile. Offline, un
 
 ## Scope and honest limits
 
-The Phase 1 specification is the authority for the complete screen inventory, API contracts and deferred items. In particular:
+The Phase 1 specification is the authority for the complete screen inventory, API contracts and deferred items, except where the later desktop extension documented here adds browser notifications, keyboard shortcuts and full draft-plus-attachment persistence. In particular:
 
 - Voice typing capture is not implemented; the Voice settings screen and composer mic button explain this honestly and never request a microphone permission.
-- OS-level notifications are deferred; notification preferences and the in-app test notification are available, with in-app permission/form/finished-work notices while the app is open.
+- **Browser notifications** use the Web Notifications API when this tab isn't focused and permission has been granted. Permission is requested only from the explicit **Settings → Notifications** button, never automatically on page load. Finished runs, permission/form requests and failed runs raise a notification with the session title and one line of context; clicking it focuses the tab and opens that session. Denied or unsupported browsers fall back silently while keeping in-app alerts working. Long-work checks run only while the app is open; background checks, service-worker delivery and packaged-Tauri notification integration remain deferred.
+- **Desktop keyboard shortcuts** are listed in Settings: composer `Enter` sends / `Shift+Enter` adds a newline / `Ctrl/Cmd+Enter` force-sends; `Esc` closes any open sheet, dialog or menu and otherwise clears focus; `↑/↓` move through focused Home and All-conversations session rows; `/` focuses conversation search on Home and All conversations; `Ctrl/Cmd+K` opens jump-to-session search from anywhere.
 - Only the Graphite theme is active; other styles/themes are shown as unavailable/deferred rather than faked.
 - Review covers file list, unified/split diffs, viewed state, local comments, copy patch, and asking/sending comments. It does not attach native review-intent metadata.
 - Slash commands, skills, `@`-mentions and localization/RTL are out of scope for this build.
@@ -79,4 +81,4 @@ On a real laptop:
 3. Add the minimal Tauri Rust shell next to the existing config (`src-tauri/Cargo.toml`, `src-tauri/src/main.rs`, and app icons) using the Tauri 2 CLI (`npx @tauri-apps/cli@^2 init` from the repo root, keeping the existing `src-tauri/tauri.conf.json` settings), or scaffold those files by hand from Tauri 2's documented minimal app template. The `beforeDevCommand`/`beforeBuildCommand` entries run Vite/npm for you; if you prefer to run Vite yourself for dev, remove `beforeDevCommand` and start `npm run dev` separately.
 4. Develop with `npx tauri dev`; package with `npm run build && npx tauri build`.
 
-Before shipping a packaged desktop app, migrate profile secrets from `localStorage` to Tauri Store/keyring-backed secure storage, tighten the CSP as needed, and add proper signing/notarization and app icons. Packaging, secure storage migration and native notifications are deferred, not done here.
+Before shipping a packaged desktop app, migrate profile secrets from `localStorage` to Tauri Store/keyring-backed secure storage, tighten the CSP as needed, and add proper signing/notarization and app icons. Packaging, secure storage migration, and verifying Web Notifications permission/rendering inside a packaged Tauri webview (plus true background checks) are deferred, not done here.

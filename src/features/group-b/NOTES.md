@@ -23,15 +23,24 @@ this note, and committed the branch.
   normalization and helpers.
 - `state/useLiveProjection.ts` — per-session SSE subscription.
 - `state/drafts.ts` — per-session drafts map (`STORAGE_KEYS.drafts`,
-  `{ [sessionId]: string }`) and local offline prompt queue.
+  `{ [sessionId]: string }`), attachment data map
+  (`STORAGE_KEYS.draftAttachments`), and local offline prompt queue.
 
 ## Assumptions and interpretations
 
-- **Drafts + prefill:** drafts are stored under the shared `drafts` map,
+- **Drafts + prefill:** draft text is stored under the shared `drafts` map,
   preserving unrelated keys (including A's `draft:new` and C's review
-  prefill). C's "Ask about file" navigates with router state
-  `{ focusComposer: true }`; `ConversationScreen` increments a focus request
-  and the composer focuses its textarea.
+  prefill), and per-session attachment data lives in
+  `STORAGE_KEYS.draftAttachments`. Drafts and attachments survive reloads,
+  route changes and failed sends/Retry; the shared 2 MB per-draft budget
+  and failed-write results surface an inline attention notice while the
+  in-memory draft stays usable. C's "Ask about file" navigates with router
+  state `{ focusComposer: true }`; `ConversationScreen` increments a focus
+  request and the composer focuses its textarea.
+- **Composer shortcuts:** shared `Composer` sends on Enter (when Send with
+  Enter is on), adds a newline on Shift+Enter, and force-sends on
+  Ctrl/Cmd+Enter even when Enter-to-send is off. Global `/`, Escape, list
+  arrows and Ctrl/Cmd+K live in `src/app/AppShortcuts.tsx`.
 - **Approvals:** `PermissionCard` / `FormRequestCard` use the agreed Group C
   contract (`chat-permission-card-<id>` and `form-request-card-<id>`).
   `ConversationScreen` listens for `permission.asked` / `form.created` for the

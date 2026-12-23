@@ -51,8 +51,16 @@ the shared stores internally; no props are required by `App.tsx`.
   prompt keeps the draft, toasts, and navigates to the created session
   with `state.promptError` for Group B to surface with Retry.
 - Draft persistence uses the shared storage adapter under the
-  `draft:new` key inside `ocd.drafts.v1`; attachment data URLs may be
-  large, so persistence failures are swallowed (in-memory draft kept).
+  `draft:new` key inside `ocd.drafts.v1`, with attachment data URLs in
+  `ocd.draftAttachments.v1`. Each draft plus attachments is limited to
+  2 MB of serialized UTF-16 JSON bytes; over-limit or failed writes show
+  a visible inline notice and keep the in-memory draft usable. A failed
+  first prompt transfers that current in-memory draft and attachments
+  into the created session so Retry restores both (with the same visible
+  warning if storage cannot hold the transferred copy).
+- Phase 4 additions: Home/All session rows expose `data-session-row` for
+  roving Up/Down navigation and `/` focuses conversation search on these
+  routes via the shared `AppShortcuts` host.
 - Global connection banners remain AppShell-owned on non-`/servers*`
   routes; Group A renders its own inline 401/offline notices on
   `/servers` and `/servers/:id` only (no duplicate banner on Home).

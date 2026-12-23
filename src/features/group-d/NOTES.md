@@ -11,6 +11,9 @@ reimplementation using only shared primitives/tokens. Files live under
   Notifications / Voice typing / About destinations while searching; empty state
   `No settings match ‘<query>’.`; Enter opens the first match; server/agent/model
   subtitles come from the real connection + settings stores; footer version caption.
+  A static Keyboard shortcuts section (`settings-shortcuts`) lists composer send,
+  force-send, Escape, list arrows, `/` search focus and Ctrl/Cmd+K without adding
+  a new Settings screen.
 - **D2 Agent** (`AgentSettingsScreen.tsx`): loads `api.listAgents()` dynamically
   (hidden/internal filtered again locally), Server default row first, selection writes
   the local settings store immediately. Loading skeleton, error + Retry (Server default
@@ -38,8 +41,13 @@ reimplementation using only shared primitives/tokens. Files live under
   overnight windows wrap past midnight. "Send test notification" shows a real
   portal-rendered `InAppAlert` ("Test notification" / "In-app alerts are working.",
   dismiss X) after 150 ms, or a quiet-hours toast when quiet time is currently active.
-  Copy states plainly that these preferences drive in-app alerts only; no OS
-  notification permission is requested or faked.
+  The page now also shows real browser-notification permission state with an
+  explicit "Enable browser notifications" button only while permission is
+  `default` and not yet attempted; permission is never requested on mount.
+  Granted/denied/unsupported states explain themselves honestly. These
+  preferences drive both native Web Notifications (when granted and the tab
+  is unfocused) and in-app alerts as fallback; `NotificationHost` handles
+  attribution, quiet hours, click-to-open, and never requests permission.
 - **D7 Voice** (`VoiceScreen.tsx`): honest unavailable notice (`voice-unavailable`),
   disabled speech-model cards, "Models aren’t installed", disabled language/pause
   segments and stop-when-stopped switch. No microphone prompt, no downloads.
@@ -110,9 +118,11 @@ reimplementation using only shared primitives/tokens. Files live under
   §8.9) and a changed agent is applied after the model, before `onApplied` fires.
 - Picker catalog is refetched on every open; the in-memory cache only provides
   instant paint and the error-with-cache fallback (no freshness window).
-- Notifications: long-work check-in timing and finished/questions in-app toasts are
-  driven app-wide by other groups; this screen persists the preferences and the test
-  alert. No auto-dismiss timer on the test alert (dismiss X only) — deterministic.
+- Notifications: finished/questions/run-failure native and in-app alerts (plus
+  long-work check-ins while open) are driven app-wide by `NotificationHost`; this
+  screen persists the preferences, shows permission status and the explicit
+  permission button, and triggers the deterministic in-app test alert. No
+  auto-dismiss timer on the test alert (dismiss X only).
 - Voice "Read aloud" intentionally omitted per spec §8.7.
 - Theme/style/background swatches for deferred packs use neutral tokens only (no
   invented brand palettes), per spec.
