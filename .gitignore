@@ -1,0 +1,11 @@
+.swarm/
+.model-swarm/
+.session-mesh/
+__pycache__/
+node_modules/
+dist/
+*.local
+*.tsbuildinfo
+.vite/
+coverage/
+.DS_Store

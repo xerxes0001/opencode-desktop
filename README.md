@@ -1,0 +1,76 @@
+# OpenCode Desktop
+
+A clean-room, browser-first desktop client for **OpenCode 2** servers, built with React, TypeScript and Vite. It reproduces the screens, flows and Graphite visual language described in [`docs/phase-1-spec.md`](docs/phase-1-spec.md) without reusing any code or assets from the Android reference app.
+
+The browser build on the Vite dev server is the verified target. A Tauri 2 wrapper configuration is included for packaging on a real laptop later; see [Wrapping with Tauri 2 later](#wrapping-with-tauri-2-later).
+
+## Run in the browser
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open <http://127.0.0.1:1420>. The app starts with an empty runtime profile: enter your server address and password in the UI, or scan/import a pairing payload. **No server address, username or password is hardcoded in source, fixtures or tests.**
+
+The server must be an OpenCode 2 server with HTTP Basic auth (verified live against OpenCode 2.1.1; default username `opencode`). For a local server, the address is typically `http://127.0.0.1:4097`, but you can add any reachable loopback, LAN or HTTPS address and switch between saved servers under **Servers**.
+
+### Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Vite dev server on `127.0.0.1:1420` |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Preview the production build on `127.0.0.1:4173` |
+| `npm run typecheck` | TypeScript project build check |
+| `npm test` | Vitest unit tests (jsdom) |
+| `npm run lint:tokens` | Fail on raw colour literals or raw font-size values outside `src/shared/tokens.css` |
+
+## Configuration and local data
+
+- **Server profiles** are runtime data: name, normalized origin URL, username, and an active-profile pointer.
+- **Passwords** are stored only in this browser's `localStorage` for the browser-target build and are sent only in the `Authorization: Basic …` header to the configured server. They never appear in URLs, logs, fixtures or source. Streaming uses `fetch` with an Authorization header, not `EventSource`.
+- **Other local state** (settings, drafts, review comment/viewed state) also uses a small storage adapter over `localStorage`.
+
+> **Privacy caveat — browser storage is not a secure vault.** `localStorage` is readable by any script running on the same app origin and is not encrypted at rest. Use the browser build on a trusted laptop/profile, avoid shared kiosk browsers, and clear site data to remove saved servers and passwords. When wrapping the app in Tauri, move secrets to the Tauri Store plugin backed by the OS keyring/secure storage rather than leaving them in web storage.
+
+The app never reaches a server until you add and activate a profile. Offline, unauthorized (401) and server-starting states are shown as honest in-app notices with retry/update-password actions.
+
+## Design tokens and UI contract
+
+`src/shared/tokens.css` is the single source of truth for the Graphite light/dark roles, typography, spacing, radii, sizes and motion. Shared primitives live in `src/shared/ui/`, API/state in `src/shared/api/` and `src/shared/state/`, and screen groups under `src/features/group-{a,b,c,d}/`. Raw hex/rgb/hsl colours and raw `font-size` values outside `tokens.css` are rejected by `npm run lint:tokens`. Fonts (Geist and Geist Mono) and icons (lucide-react) are bundled locally; no UI CSS framework or copied reference assets are used.
+
+## Scope and honest limits
+
+The Phase 1 specification is the authority for the complete screen inventory, API contracts and deferred items. In particular:
+
+- Voice typing capture is not implemented; the Voice settings screen and composer mic button explain this honestly and never request a microphone permission.
+- OS-level notifications are deferred; notification preferences and the in-app test notification are available, with in-app permission/form/finished-work notices while the app is open.
+- Only the Graphite theme is active; other styles/themes are shown as unavailable/deferred rather than faked.
+- Review covers file list, unified/split diffs, viewed state, local comments, copy patch, and asking/sending comments. It does not attach native review-intent metadata.
+- Slash commands, skills, `@`-mentions and localization/RTL are out of scope for this build.
+- Settings does not include a screen for removing saved permissions; phone-side setup, QR pairing on a phone, and native wide-pane parity are not represented as working.
+- Tauri/Rust compilation is intentionally not attempted in this environment.
+
+## Wrapping with Tauri 2 later
+
+This repository leaves `src-tauri/tauri.conf.json` ready for a Tauri 2 shell, but no Rust code is created or compiled here. `src-tauri/tauri.conf.json` sets:
+
+- `devUrl: http://localhost:1420` and `frontendDist: ../dist`
+- window title **OpenCode Desktop**, 1180×820, minimum 960×640
+- CSP allowing `connect-src` to user-configured `http://*` / `https://*` servers and `ipc:` / `http://ipc.localhost` for future commands
+
+On a real laptop:
+
+1. Install prerequisites:
+   - **Rust** at least Tauri 2's MSRV (install via `rustup`, `cargo --version` works).
+   - **Linux:** WebKitGTK 4.1 and GTK dev packages plus Tauri's usual build tools, e.g. on Debian/Ubuntu: `libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev`.
+   - **macOS:** Xcode Command Line Tools.
+   - **Windows:** MSVC build tools and WebView2 runtime.
+2. From the repo root install frontend dependencies and confirm the web build: `npm install && npm run build`.
+3. Add the minimal Tauri Rust shell next to the existing config (`src-tauri/Cargo.toml`, `src-tauri/src/main.rs`, and app icons) using the Tauri 2 CLI (`npx @tauri-apps/cli@^2 init` from the repo root, keeping the existing `src-tauri/tauri.conf.json` settings), or scaffold those files by hand from Tauri 2's documented minimal app template. The `beforeDevCommand`/`beforeBuildCommand` entries run Vite/npm for you; if you prefer to run Vite yourself for dev, remove `beforeDevCommand` and start `npm run dev` separately.
+4. Develop with `npx tauri dev`; package with `npm run build && npx tauri build`.
+
+Before shipping a packaged desktop app, migrate profile secrets from `localStorage` to Tauri Store/keyring-backed secure storage, tighten the CSP as needed, and add proper signing/notarization and app icons. Packaging, secure storage migration and native notifications are deferred, not done here.
