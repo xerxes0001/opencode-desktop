@@ -1,0 +1,831 @@
+/* Group C approvals, forms and requests hub. Values come from tokens.css. */
+
+/* ---------- Requests hub ---------- */
+
+.requestsNotice {
+  margin-bottom: var(--space-3);
+}
+
+.requestsOfflineLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.requestsSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.requestsContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding-bottom: var(--space-6);
+  transition: opacity var(--duration-quick) var(--ease-step);
+}
+
+.requestsContentStale {
+  opacity: var(--alpha-stale);
+}
+
+.requestsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cardStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ---------- Permission card ---------- */
+
+.permissionCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.permissionCardCompact {
+  padding: var(--space-3);
+  gap: var(--space-2);
+}
+
+.quietRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-button-sm);
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.cardHeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap-tight);
+  min-width: 0;
+  flex: 1;
+}
+
+.overline {
+  color: var(--color-attention);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-medium);
+}
+
+.titleButton {
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.titleButton:hover .cardTitle {
+  text-decoration: underline;
+}
+
+.titleButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-sm);
+}
+
+.cardTitle {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-headline);
+  line-height: var(--line-height-headline);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-headline);
+  color: var(--color-text-1);
+  overflow-wrap: anywhere;
+}
+
+.cardSupporting {
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.cardMessage {
+  color: var(--color-text-1);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+  overflow-wrap: anywhere;
+}
+
+.sessionLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-button-sm);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-2);
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.sessionLine:hover {
+  color: var(--color-text-1);
+  text-decoration: underline;
+}
+
+.sessionLineText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.sessionLineMeta {
+  flex-shrink: 0;
+  color: var(--color-text-3);
+}
+
+.resourceBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-button-md);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-1);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-details);
+}
+
+.resourceText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: var(--line-height-mono);
+  color: var(--color-text-1);
+  user-select: text;
+}
+
+.resourceMore {
+  color: var(--color-text-2);
+}
+
+.disabledHint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.cardActionRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.cardActionRow > * {
+  flex: 1;
+}
+
+.denyButton {
+  color: var(--color-attention);
+}
+
+.cardFooterRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Permission sheet / form sheet ---------- */
+
+.permissionSheet {
+  background: var(--color-surface-1);
+}
+
+.sheetFooterFlush {
+  display: block;
+  padding: 0;
+  border-top: none;
+}
+
+.applyBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  background: var(--color-surface-2);
+  border-top: var(--border-width) solid var(--color-hairline);
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.sheetHeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap-tight);
+  min-width: 0;
+  flex: 1;
+}
+
+.queueCount {
+  color: var(--color-text-3);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.sheetTitle {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-1);
+  overflow-wrap: anywhere;
+}
+
+.sheetContext {
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+  overflow-wrap: anywhere;
+}
+
+.contextLine {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.resourcesCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 200px;
+  overflow-y: auto;
+  padding: var(--space-3);
+  background: var(--color-ground);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-details);
+}
+
+.resourceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-button-sm);
+  color: var(--color-text-2);
+}
+
+.resourceRowText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: var(--line-height-mono);
+  color: var(--color-text-1);
+  user-select: text;
+}
+
+.mutedText {
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.saveBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.saveLabel {
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-medium);
+}
+
+.saveChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.saveChip {
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-attention-surface);
+  border: var(--border-width) solid var(--color-attention-line);
+  border-radius: var(--radius-action);
+  color: var(--color-text-1);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: var(--line-height-mono);
+  overflow-wrap: anywhere;
+}
+
+.helperText {
+  margin: 0;
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.rejectButton {
+  color: var(--color-attention);
+}
+
+.dialogBody {
+  margin: 0;
+  color: var(--color-text-1);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.patternList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.patternItem {
+  padding: var(--space-2);
+  background: var(--color-ground);
+  border-radius: var(--radius-action);
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: var(--line-height-mono);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Form request card ---------- */
+
+.formRequestCard {
+  padding: var(--space-3);
+}
+
+.formRequestRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-row-two);
+}
+
+.formRequestText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap-tight);
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.formRequestText:disabled {
+  cursor: default;
+}
+
+.formRequestTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-row-title);
+  line-height: var(--line-height-row-title);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-1);
+}
+
+.formRequestCaption {
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.formResolvedIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-target);
+  color: var(--color-success);
+}
+
+/* ---------- Form renderer ---------- */
+
+.formSheet {
+  background: var(--color-surface-1);
+}
+
+.formBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+}
+
+.formHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+
+.formHeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap-tight);
+  min-width: 0;
+  flex: 1;
+}
+
+.fieldSlot {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--duration-step-fade) var(--ease-step),
+    opacity var(--duration-step-fade) var(--ease-step);
+}
+
+.fieldSlotInactive {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fieldSlotInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.reveal {
+  animation: ocd-fade-in var(--duration-step-fade) var(--ease-step);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.fieldLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-1);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-label);
+  font-weight: var(--font-weight-medium);
+}
+
+.requiredMark {
+  color: var(--color-attention);
+}
+
+.fieldDescription {
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.fieldError {
+  color: var(--color-attention);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.booleanCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-1);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-details);
+}
+
+.booleanText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap-tight);
+  min-width: 0;
+  flex: 1;
+}
+
+.externalCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  background: var(--color-surface-1);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-details);
+  color: var(--color-text-2);
+  text-align: left;
+}
+
+.externalCard:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.externalCard:disabled {
+  opacity: var(--alpha-disabled);
+}
+
+.externalText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap-tight);
+  min-width: 0;
+}
+
+.externalCaption {
+  color: var(--color-text-3);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface-1);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-details);
+}
+
+.radioRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--size-choice-row);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-action);
+  background: transparent;
+  color: var(--color-text-1);
+  text-align: left;
+}
+
+.radioRow:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.radioRow:disabled {
+  opacity: var(--alpha-disabled);
+}
+
+.radioDot,
+.radioDotOn {
+  flex-shrink: 0;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  margin-top: var(--space-1);
+  border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--color-text-2);
+}
+
+.radioDotOn {
+  border: var(--border-attention-edge) solid var(--color-accent);
+  background: var(--color-accent-surface);
+}
+
+.radioText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap-tight);
+  min-width: 0;
+}
+
+.radioLabel {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-1);
+}
+
+.radioDescription {
+  color: var(--color-text-2);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+}
+
+.selectBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chipWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.multiselectBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface-1);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-details);
+}
+
+.checkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--size-choice-row);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-action);
+  background: transparent;
+  color: var(--color-text-1);
+  text-align: left;
+}
+
+.checkRow:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.checkRow:disabled {
+  opacity: var(--alpha-disabled);
+}
+
+.checkBox,
+.checkBoxOn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  margin-top: var(--space-1);
+  border: var(--border-width) solid var(--color-text-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-on-accent);
+}
+
+.checkBoxOn {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.customOptionRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.addOptionButton {
+  flex-shrink: 0;
+  height: var(--size-button-lg);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-button);
+  background: var(--color-surface-2);
+  border: var(--border-width) solid var(--color-hairline);
+  color: var(--color-text-1);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-button);
+  line-height: var(--line-height-button);
+  font-weight: var(--font-weight-medium);
+}
+
+.addOptionButton:disabled {
+  opacity: var(--alpha-disabled);
+}
+
+.formApplyBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  background: var(--color-surface-2);
+  border-top: var(--border-width) solid var(--color-hairline);
+}
+
+/* ---------- Full-screen form dialog ---------- */
+
+.fullScreenScrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--color-ground);
+}
+
+.fullScreen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-ground);
+  color: var(--color-text-1);
+  outline: none;
+}
+
+.fullScreenBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-topbar);
+  padding: var(--space-1) var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  flex-shrink: 0;
+}
+
+.fullScreenTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-1);
+}
+
+.fullScreenBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.fullScreenFooter {
+  flex-shrink: 0;
+}
+
+.fullScreenFooter .formApplyBar {
+  padding-bottom: var(--space-4);
+}
