@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   HttpError,
@@ -10,6 +10,14 @@ import {
 } from '../../shared/api/errors';
 import type { PairingCandidateOutcome } from '../../shared/api/pairing';
 import type { PromptFileAttachment, SessionInfo } from '../../shared/api/types';
+import {
+  DRAFT_STORAGE_LIMIT_BYTES,
+  draftStorageBytes,
+  readDraftsRecord,
+  sanitizePromptFiles,
+  saveStoredSessionDraft,
+  type DraftStorageResult,
+} from '../../shared/state/drafts';
 import { STORAGE_KEYS, storage } from '../../shared/state/storage';
 import { basename } from '../../shared/utils/basename';
 
@@ -142,6 +150,36 @@ export function sessionProjectLabel(session: SessionInfo): string {
   return basename(session.location?.directory) || '';
 }
 
+/**
+ * ArrowUp/ArrowDown move focus between session rows only while a session row
+ * inside the current list container already has focus.
+ */
+export function handleSessionListKeyDown(event: KeyboardEvent<HTMLElement>): void {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const target = event.target as HTMLElement | null;
+  if (!target) return;
+  const source = target.closest<HTMLElement>('[data-session-row]');
+  if (!source || !event.currentTarget.contains(source)) return;
+  const rows = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>('[data-session-row]'),
+  ).filter((row) => !row.hasAttribute('disabled'));
+  if (!rows.length) return;
+  const index = rows.indexOf(source);
+  if (index === -1) return;
+  event.preventDefault();
+  const nextIndex =
+    event.key === 'ArrowDown'
+      ? Math.min(rows.length - 1, index + 1)
+      : Math.max(0, index - 1);
+  if (nextIndex === index) return;
+  const nextRow = rows[nextIndex];
+  nextRow.focus();
+  if (typeof nextRow.scrollIntoView === 'function') {
+    nextRow.scrollIntoView({ block: 'nearest' });
+  }
+}
+
 export interface StoredNewDraft {
   text: string;
   files: PromptFileAttachment[];
@@ -149,59 +187,93 @@ export interface StoredNewDraft {
 
 const DRAFT_KEY = 'draft:new';
 
-function readDraftsRecord(): Record<string, unknown> {
-  const raw = storage.readJson<unknown>(STORAGE_KEYS.drafts, {});
-  return raw && typeof raw === 'object' && !Array.isArray(raw)
-    ? (raw as Record<string, unknown>)
-    : {};
-}
-
 export function loadNewDraft(): StoredNewDraft {
   const entry = readDraftsRecord()[DRAFT_KEY];
   if (!entry || typeof entry !== 'object') return { text: '', files: [] };
   const obj = entry as Record<string, unknown>;
   const text = typeof obj.text === 'string' ? obj.text : '';
-  const files = Array.isArray(obj.files)
-    ? obj.files.filter(
-        (file): file is PromptFileAttachment =>
-          Boolean(file) &&
-          typeof file === 'object' &&
-          typeof (file as PromptFileAttachment).uri === 'string',
-      )
-    : [];
+  const files = sanitizePromptFiles(obj.files);
   return { text, files };
 }
 
-export function saveNewDraft(draft: StoredNewDraft): void {
+export function saveNewDraft(draft: StoredNewDraft): DraftStorageResult {
+  const clean: StoredNewDraft = {
+    text: draft.text,
+    files: sanitizePromptFiles(draft.files),
+  };
+  const bytes = draftStorageBytes(clean);
+  if (bytes > DRAFT_STORAGE_LIMIT_BYTES) {
+    return {
+      ok: false,
+      reason: 'too-large',
+      bytes,
+      limitBytes: DRAFT_STORAGE_LIMIT_BYTES,
+    };
+  }
   try {
     const record = readDraftsRecord();
-    record[DRAFT_KEY] = draft;
+    record[DRAFT_KEY] = clean;
     storage.writeJson(STORAGE_KEYS.drafts, record);
+    return { ok: true };
   } catch {
-    // Draft persistence is best-effort (e.g. large data-URL attachments); the
-    // in-memory draft remains usable for this navigation session.
+    return {
+      ok: false,
+      reason: 'storage-error',
+      bytes,
+      limitBytes: DRAFT_STORAGE_LIMIT_BYTES,
+    };
   }
 }
 
 export function clearNewDraft(): void {
-  saveNewDraft({ text: '', files: [] });
-}
-
-/** Moves a failed first-prompt draft into the created session's composer draft. */
-export function transferNewDraftToSession(sessionId: string): void {
-  if (!sessionId) return;
   try {
     const record = readDraftsRecord();
-    const entry = record[DRAFT_KEY];
-    const text =
-      entry && typeof entry === 'object' && typeof (entry as { text?: unknown }).text === 'string'
-        ? (entry as { text: string }).text
-        : '';
+    if (!(DRAFT_KEY in record)) return;
     delete record[DRAFT_KEY];
-    if (text) record[sessionId] = text;
     storage.writeJson(STORAGE_KEYS.drafts, record);
   } catch {
-    // Best-effort; the failure notice still appears in the conversation.
+    // Best-effort; a leftover empty draft is harmless after a successful send.
+  }
+}
+
+export interface NewDraftTransfer {
+  result: DraftStorageResult;
+  draft: StoredNewDraft;
+}
+
+/** Moves a failed first-prompt draft (text and attachments) into the created session. */
+export function transferNewDraftToSession(
+  sessionId: string,
+  currentDraft?: StoredNewDraft,
+): NewDraftTransfer {
+  // The in-memory draft is authoritative: an over-limit or failed storage write
+  // may have left an older copy under draft:new, and Retry must keep what the
+  // person actually sees in the composer.
+  const draft: StoredNewDraft = currentDraft
+    ? { text: currentDraft.text, files: sanitizePromptFiles(currentDraft.files) }
+    : loadNewDraft();
+  if (!sessionId) return { result: { ok: true }, draft };
+  try {
+    let result: DraftStorageResult = { ok: true };
+    if (draft.text || draft.files.length) {
+      result = saveStoredSessionDraft(sessionId, draft.text, draft.files);
+    }
+    const record = readDraftsRecord();
+    if (DRAFT_KEY in record) {
+      delete record[DRAFT_KEY];
+      storage.writeJson(STORAGE_KEYS.drafts, record);
+    }
+    return { result, draft };
+  } catch {
+    return {
+      result: {
+        ok: false,
+        reason: 'storage-error',
+        bytes: draftStorageBytes(draft),
+        limitBytes: DRAFT_STORAGE_LIMIT_BYTES,
+      },
+      draft,
+    };
   }
 }
 

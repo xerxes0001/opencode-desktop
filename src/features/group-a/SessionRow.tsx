@@ -76,6 +76,7 @@ export function SessionRow({
       onClick={onOpen ? () => onOpen(session) : undefined}
       aria-label={ariaLabel}
       data-testid={testId}
+      data-session-row={session.id}
     />
   );
 }

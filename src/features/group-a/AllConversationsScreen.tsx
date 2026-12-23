@@ -7,7 +7,7 @@ import { useSessionsStore } from '../../shared/state/sessions';
 import { Button, Chip, EmptyState, Field, IconButton, Notice, Screen, Skeleton, TopBar } from '../../shared/ui';
 import styles from './group-a.module.css';
 import { SessionRow } from './SessionRow';
-import { useBack } from './utils';
+import { handleSessionListKeyDown, useBack } from './utils';
 
 export function AllConversationsScreen() {
   const navigate = useNavigate();
@@ -186,7 +186,11 @@ export function AllConversationsScreen() {
             )
           ) : (
             <>
-              <div className={styles.sessionGroup} data-testid="conversations-list">
+              <div
+                className={styles.sessionGroup}
+                data-testid="conversations-list"
+                onKeyDown={handleSessionListKeyDown}
+              >
                 {visible.map((session) => (
                   <SessionRow
                     key={session.id}

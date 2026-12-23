@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, setApiConnection, type EventEnvelope, type SessionInfo } from '../shared/api';
 import { emitServerEvent } from '../shared/api/events';
@@ -53,12 +53,43 @@ function makeSession(id: string, title: string): SessionInfo {
   };
 }
 
+function LocationMarker() {
+  const location = useLocation();
+  return <div data-testid="host-route">{location.pathname}</div>;
+}
+
 function renderHost(initialPath = '/home') {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <NotificationHost />
+      <LocationMarker />
     </MemoryRouter>,
   );
+}
+
+function installFakeNotification(permission: NotificationPermission) {
+  const instances: Array<{
+    title: string;
+    options?: NotificationOptions;
+    onclick: (() => void) | null;
+    close: ReturnType<typeof vi.fn>;
+  }> = [];
+  const requestPermission = vi.fn(async () => permission);
+  class FakeNotification {
+    static permission = permission;
+    static requestPermission = requestPermission;
+    title: string;
+    options?: NotificationOptions;
+    onclick: (() => void) | null = null;
+    close = vi.fn();
+    constructor(title: string, options?: NotificationOptions) {
+      this.title = title;
+      this.options = options;
+      instances.push(this);
+    }
+  }
+  vi.stubGlobal('Notification', FakeNotification);
+  return { instances, requestPermission };
 }
 
 describe('isQuietAt', () => {
@@ -93,6 +124,7 @@ describe('NotificationHost', () => {
     setDocumentVisibility(true);
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('shows an in-app attention alert for a permission arrival and dismisses it', async () => {
@@ -230,6 +262,104 @@ describe('NotificationHost', () => {
       vi.advanceTimersByTime(LONG_WORK_MS + LONG_WORK_CHECK_MS);
     });
     expect(screen.queryByTestId('app-notification')).not.toBeInTheDocument();
+  });
+
+  it('raises a native notification when hidden with permission and opens the session on click', async () => {
+    const { instances, requestPermission } = installFakeNotification('granted');
+    setDocumentVisibility(false);
+    vi.spyOn(api, 'getSession').mockResolvedValue(makeSession('ses_native', 'Native task'));
+    const focusSpy = vi.spyOn(window, 'focus').mockImplementation(() => undefined);
+    renderHost('/home');
+
+    act(() => {
+      emitServerEvent({ type: 'session.execution.succeeded', data: { sessionID: 'ses_native' } });
+    });
+
+    await waitFor(() => expect(instances).toHaveLength(1));
+    expect(instances[0].title).toBe('Native task');
+    expect(instances[0].options?.body).toBe('Run finished.');
+    expect(screen.queryByTestId('app-notification')).not.toBeInTheDocument();
+    expect(requestPermission).not.toHaveBeenCalled();
+
+    act(() => {
+      instances[0].onclick?.();
+    });
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    expect(instances[0].close).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('host-route')).toHaveTextContent('/session/ses_native');
+  });
+
+  it('raises native notifications for permission and form requests and failed runs', async () => {
+    const { instances } = installFakeNotification('granted');
+    setDocumentVisibility(false);
+    vi.spyOn(api, 'getSession').mockResolvedValue(makeSession('ses_native', 'Native task'));
+    renderHost('/home');
+
+    act(() => emitPermission('perm_native', 'ses_native'));
+    await waitFor(() => expect(instances).toHaveLength(1));
+    expect(instances[0].title).toBe('Native task');
+    expect(instances[0].options?.body).toMatch(/Needs your decision: Run a command\?/);
+
+    act(() => {
+      emitServerEvent({
+        type: 'form.created',
+        data: { form: { id: 'form_native', sessionID: 'ses_native', title: 'Pick a target', fields: [] } },
+      });
+    });
+    await waitFor(() => expect(instances).toHaveLength(2));
+    expect(instances[1].title).toBe('Native task');
+    expect(instances[1].options?.body).toBe('Form request: Pick a target');
+
+    act(() => {
+      emitServerEvent({
+        type: 'session.execution.failed',
+        data: { sessionID: 'ses_native', error: { message: 'Disk full\nwhile writing' } },
+      });
+    });
+    await waitFor(() => expect(instances).toHaveLength(3));
+    expect(instances[2].title).toBe('Native task');
+    expect(instances[2].options?.body).toBe('Run failed: Disk full while writing');
+    expect(screen.queryByTestId('app-notification')).not.toBeInTheDocument();
+  });
+
+  it('falls back to in-app alerts when permission is denied or unsupported and the visible window is unfocused', async () => {
+    const { instances } = installFakeNotification('denied');
+    setDocumentVisibility(true);
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    renderHost('/home');
+
+    act(() => emitPermission('perm_denied', 'ses_fallback'));
+    expect(await screen.findByTestId('app-notification')).toHaveTextContent('Needs your decision');
+    expect(instances).toHaveLength(0);
+    cleanup();
+
+    vi.unstubAllGlobals();
+    vi.stubGlobal('Notification', undefined);
+    renderHost('/home');
+    act(() => emitPermission('perm_unsupported', 'ses_fallback_2'));
+    expect(await screen.findByTestId('app-notification')).toHaveTextContent('Needs your decision');
+  });
+
+  it('does not raise native notifications when the preference is off or during quiet hours', () => {
+    const { instances } = installFakeNotification('granted');
+    setDocumentVisibility(false);
+    updateSettings({ notifications: { finished: false } });
+    renderHost('/home');
+    act(() => {
+      emitServerEvent({ type: 'session.execution.succeeded', data: { sessionID: 'ses_muted' } });
+    });
+    expect(instances).toHaveLength(0);
+    cleanup();
+
+    resetNotifications();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 0, 1, 23, 0));
+    updateSettings({ notifications: { quietHours: true, quietFrom: '22:00', quietTo: '07:00' } });
+    renderHost('/home');
+    act(() => {
+      emitServerEvent({ type: 'session.execution.succeeded', data: { sessionID: 'ses_quiet' } });
+    });
+    expect(instances).toHaveLength(0);
   });
 });
 

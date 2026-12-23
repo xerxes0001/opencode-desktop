@@ -27,6 +27,12 @@ import {
   useApprovals,
 } from '../../../shared/state/approvals';
 import { useConnection } from '../../../shared/state/connection';
+import {
+  draftStorageNotice,
+  sanitizePromptFiles,
+  type DraftStorageFailure,
+  type DraftStorageResult,
+} from '../../../shared/state/drafts';
 import { openModelPicker } from '../../../shared/state/modelPicker';
 import { useSessionRuntime } from '../../../shared/state/sessionRuntime';
 import { useSettings } from '../../../shared/state/settings';
@@ -55,13 +61,13 @@ import { Transcript } from './Transcript';
 import styles from './conversation.module.css';
 import {
   addOfflineQueueItem,
-  appendSessionDraft,
   clearSessionDraft,
   getSessionDraft,
+  getSessionDraftAttachments,
   getSessionOfflineQueue,
   removeOfflineQueueItem,
   resetFailedOfflineQueueItems,
-  setSessionDraft,
+  saveSessionDraft,
   updateOfflineQueueItem,
   type OfflineQueueItem,
 } from '../state/drafts';
@@ -131,6 +137,28 @@ function formatModelLabel(model: { id: string; variant?: string | null } | undef
   return model.variant ? `${model.id} · ${model.variant}` : model.id;
 }
 
+function parseDraftStorageFailure(value: unknown): DraftStorageFailure | null {
+  if (!value || typeof value !== 'object') return null;
+  const raw = value as Record<string, unknown>;
+  if (raw.ok !== false) return null;
+  if (raw.reason !== 'too-large' && raw.reason !== 'storage-error') return null;
+  return {
+    ok: false,
+    reason: raw.reason,
+    bytes: typeof raw.bytes === 'number' ? raw.bytes : 0,
+    limitBytes: typeof raw.limitBytes === 'number' ? raw.limitBytes : 0,
+  };
+}
+
+function parsePendingDraft(value: unknown): { text: string; files: PromptFileAttachment[] } | null {
+  if (!value || typeof value !== 'object') return null;
+  const raw = value as Record<string, unknown>;
+  return {
+    text: typeof raw.text === 'string' ? raw.text : '',
+    files: sanitizePromptFiles(raw.files),
+  };
+}
+
 export function ConversationScreen() {
   const { id: rawId } = useParams<{ id: string }>();
   const sessionId = rawId ?? '';
@@ -142,7 +170,15 @@ export function ConversationScreen() {
 
   const locationState = (
     location.state && typeof location.state === 'object' ? location.state : null
-  ) as { focusComposer?: boolean; focusTool?: unknown; promptError?: unknown } | null;
+  ) as {
+    focusComposer?: boolean;
+    focusTool?: unknown;
+    promptError?: unknown;
+    pendingDraft?: unknown;
+    draftStorageError?: unknown;
+  } | null;
+  const routePendingDraft = parsePendingDraft(locationState?.pendingDraft);
+  const routeDraftStorageError = parseDraftStorageFailure(locationState?.draftStorageError);
 
   const {
     session,
@@ -210,9 +246,19 @@ export function ConversationScreen() {
   /* Drafts, attachments, local queue, screen reset                      */
   /* ------------------------------------------------------------------ */
 
-  const [draft, setDraftState] = useState(() => getSessionDraft(sessionId));
+  const pendingDraftSessionRef = useRef<string | null>(routePendingDraft ? sessionId : null);
+  const [draft, setDraftState] = useState(() =>
+    routePendingDraft ? routePendingDraft.text : getSessionDraft(sessionId),
+  );
   draftRef.current = draft;
-  const [attachments, setAttachments] = useState<PromptFileAttachment[]>([]);
+  const [attachments, setAttachments] = useState<PromptFileAttachment[]>(() =>
+    routePendingDraft ? routePendingDraft.files : getSessionDraftAttachments(sessionId),
+  );
+  const attachmentsRef = useRef<PromptFileAttachment[]>(attachments);
+  attachmentsRef.current = attachments;
+  const [draftStorageError, setDraftStorageError] = useState<DraftStorageFailure | null>(
+    routeDraftStorageError,
+  );
   const [offlineQueue, setOfflineQueue] = useState<OfflineQueueItem[]>(() =>
     getSessionOfflineQueue(sessionId),
   );
@@ -238,8 +284,18 @@ export function ConversationScreen() {
   const [focusTick, setFocusTick] = useState(0);
 
   useEffect(() => {
-    setDraftState(getSessionDraft(sessionId));
-    setAttachments([]);
+    if (pendingDraftSessionRef.current === sessionId) {
+      // Keep the in-memory fallback passed from a failed first-prompt transfer.
+    } else {
+      pendingDraftSessionRef.current = null;
+      const nextText = getSessionDraft(sessionId);
+      const nextFiles = getSessionDraftAttachments(sessionId);
+      draftRef.current = nextText;
+      attachmentsRef.current = nextFiles;
+      setDraftState(nextText);
+      setAttachments(nextFiles);
+      setDraftStorageError(null);
+    }
     setSendError(null);
     setPromptError(null);
     setOfflineQueue(getSessionOfflineQueue(sessionId));
@@ -260,23 +316,41 @@ export function ConversationScreen() {
     anchorRef.current = null;
   }, [sessionId]);
 
+  const applyDraftStorageResult = (result: DraftStorageResult) => {
+    setDraftStorageError(result.ok ? null : result);
+  };
+
+  const updateDraftAndAttachments = (
+    nextText: string,
+    nextFiles: PromptFileAttachment[],
+    persist = true,
+  ) => {
+    draftRef.current = nextText;
+    attachmentsRef.current = nextFiles;
+    setDraftState(nextText);
+    setAttachments(nextFiles);
+    if (persist) {
+      applyDraftStorageResult(saveSessionDraft(sessionId, nextText, nextFiles));
+    }
+  };
+
   const handleDraftChange = (value: string) => {
-    setDraftState(value);
-    setSessionDraft(sessionId, value);
+    updateDraftAndAttachments(value, attachmentsRef.current);
   };
 
   const handleAddFiles = (files: PromptFileAttachment[]) => {
-    setAttachments((previous) => [...previous, ...files].slice(0, MAX_ATTACHMENTS));
+    updateDraftAndAttachments(
+      draftRef.current,
+      [...attachmentsRef.current, ...files].slice(0, MAX_ATTACHMENTS),
+    );
   };
 
   const handleRemoveAttachment = (index: number) => {
-    setAttachments((previous) => previous.filter((_, itemIndex) => itemIndex !== index));
+    updateDraftAndAttachments(
+      draftRef.current,
+      attachmentsRef.current.filter((_, itemIndex) => itemIndex !== index),
+    );
   };
-
-  // Preserve draft when navigating between sessions via browser back/forward.
-  useEffect(() => {
-    setDraftState(getSessionDraft(sessionId));
-  }, [sessionId]);
 
   /* ------------------------------------------------------------------ */
   /* Route state: focus composer and focus tool                          */
@@ -461,11 +535,20 @@ export function ConversationScreen() {
   /* Sending, offline queue, retry/continue/stop                         */
   /* ------------------------------------------------------------------ */
 
+  const clearDraftState = () => {
+    draftRef.current = '';
+    attachmentsRef.current = [];
+    setDraftState('');
+    setAttachments([]);
+    setDraftStorageError(null);
+    clearSessionDraft(sessionId);
+  };
+
   const handleSend = async (delivery?: PromptDelivery) => {
     if (sendingRef.current) return;
     const rawText = draftRef.current;
     const trimmed = rawText.trim();
-    const files = attachments.length ? attachments : undefined;
+    const files = attachmentsRef.current.length ? attachmentsRef.current : undefined;
     if (!trimmed && !files?.length) return;
     setSendError(null);
     setPromptError(null);
@@ -480,9 +563,7 @@ export function ConversationScreen() {
       };
       const next = addOfflineQueueItem(sessionId, item);
       setOfflineQueue(next);
-      setDraftState('');
-      clearSessionDraft(sessionId);
-      setAttachments([]);
+      clearDraftState();
       return;
     }
 
@@ -495,16 +576,12 @@ export function ConversationScreen() {
         files,
         delivery: delivery ?? (isBusyRef.current ? 'steer' : undefined),
       });
-      setDraftState('');
-      clearSessionDraft(sessionId);
-      setAttachments([]);
+      clearDraftState();
       forceFollowRef.current = true;
     } catch (cause) {
       const app = toAppError(cause);
       if (app.status === 409) {
-        setDraftState('');
-        clearSessionDraft(sessionId);
-        setAttachments([]);
+        clearDraftState();
         setSendError(null);
         toast({ message: 'Already delivered' });
         void reloadRef.current();
@@ -715,26 +792,22 @@ export function ConversationScreen() {
   /* ------------------------------------------------------------------ */
 
   const handleEditLocal = (item: OfflineQueueItem) => {
-    const nextDraft = item.text.trim()
-      ? appendSessionDraft(sessionId, item.text, draftRef.current)
+    const trimmed = item.text.trim();
+    const nextDraft = trimmed
+      ? draftRef.current.trim()
+        ? `${draftRef.current.replace(/\s+$/, '')}\n${trimmed}`
+        : trimmed
       : draftRef.current;
-    setDraftState(nextDraft);
+    const merged = [...attachmentsRef.current];
     if (item.files?.length) {
-      setAttachments((previous) => {
-        const merged = [...previous];
-        for (const file of item.files ?? []) {
-          if (merged.length >= MAX_ATTACHMENTS) break;
-          if (
-            !merged.some(
-              (existing) => existing.uri === file.uri && existing.name === file.name,
-            )
-          ) {
-            merged.push(file);
-          }
+      for (const file of item.files) {
+        if (merged.length >= MAX_ATTACHMENTS) break;
+        if (!merged.some((existing) => existing.uri === file.uri && existing.name === file.name)) {
+          merged.push(file);
         }
-        return merged;
-      });
+      }
     }
+    updateDraftAndAttachments(nextDraft, merged);
     const next = removeOfflineQueueItem(sessionId, item.id);
     setOfflineQueue(next);
     if (!next.some((entry) => entry.status === 'failed')) {
@@ -785,15 +858,14 @@ export function ConversationScreen() {
       if (item.type === 'user' && !draftRef.current.trim()) {
         const text = inboxItemText(item);
         if (text) {
-          setDraftState(text);
-          setSessionDraft(sessionId, text);
           const payload = (
             item.payload && typeof item.payload === 'object' ? item.payload : {}
           ) as Record<string, unknown>;
           const files = normalizePromptFiles(payload.files);
-          if (files.length) {
-            setAttachments((previous) => [...previous, ...files].slice(0, MAX_ATTACHMENTS));
-          }
+          const nextFiles = files.length
+            ? [...attachmentsRef.current, ...files].slice(0, MAX_ATTACHMENTS)
+            : attachmentsRef.current;
+          updateDraftAndAttachments(text, nextFiles);
         }
       }
       return true;
@@ -1375,6 +1447,13 @@ export function ConversationScreen() {
               onDiscardLocal={handleDiscardLocal}
               onToggleDelivery={handleToggleDelivery}
               onCancelInbox={handleCancelInbox}
+            />
+          )}
+          {draftStorageError && (
+            <Notice
+              tone="attention"
+              {...draftStorageNotice(draftStorageError)}
+              data-testid="chat-draft-storage-notice"
             />
           )}
           {(promptError || sendError) && (

@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
   secrets: 'ocd.secrets.v1',
   settings: 'ocd.settings.v1',
   drafts: 'ocd.drafts.v1',
+  draftAttachments: 'ocd.draftAttachments.v1',
   reviewComments: 'ocd.reviewComments.v1',
   reviewViewed: 'ocd.reviewViewed.v1',
   reviewGuided: 'ocd.reviewGuided.v1',

@@ -37,6 +37,28 @@
   pointer-events: auto;
 }
 
+.jumpSearch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.jumpResults {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 48vh;
+  overflow-y: auto;
+}
+
+.jumpTitle {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .routeArea {
   flex: 1;
   min-height: 0;

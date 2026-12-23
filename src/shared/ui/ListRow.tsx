@@ -19,6 +19,7 @@ export interface ListRowProps {
   titleAttr?: string;
   'aria-label'?: string;
   'data-testid'?: string;
+  'data-session-row'?: string;
 }
 
 export function ListRow({
@@ -37,6 +38,7 @@ export function ListRow({
   titleAttr,
   'aria-label': ariaLabel,
   'data-testid': dataTestId,
+  'data-session-row': dataSessionRow,
 }: ListRowProps) {
   const classes = cn(
     styles.listRow,
@@ -74,13 +76,21 @@ export function ListRow({
         title={titleAttr}
         aria-label={ariaLabel}
         data-testid={dataTestId}
+        data-session-row={dataSessionRow}
       >
         {content}
       </button>
     );
   }
   return (
-    <div id={id} className={classes} title={titleAttr} aria-label={ariaLabel} data-testid={dataTestId}>
+    <div
+      id={id}
+      className={classes}
+      title={titleAttr}
+      aria-label={ariaLabel}
+      data-testid={dataTestId}
+      data-session-row={dataSessionRow}
+    >
       {content}
     </div>
   );

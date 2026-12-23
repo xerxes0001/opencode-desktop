@@ -38,6 +38,7 @@ import { initConnection, useConnection } from '../shared/state/connection';
 import { ToastHost } from '../shared/ui';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { AppShell } from './AppShell';
+import { AppShortcuts } from './AppShortcuts';
 import { NotFoundScreen } from './NotFoundScreen';
 import { NotificationHost } from './NotificationHost';
 
@@ -114,6 +115,7 @@ export function App() {
     <AppErrorBoundary>
       <HashRouter>
         <AppRoutes />
+        <AppShortcuts />
         <PermissionSheetHost />
         <FormRendererHost />
         <ModelPickerHost />

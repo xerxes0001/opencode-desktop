@@ -1,12 +1,16 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api, type SessionInfo } from '../../shared/api';
 import { HttpError, UnauthorizedError } from '../../shared/api/errors';
 import {
   addProfile,
   getConnectionSnapshot,
   removeProfile,
 } from '../../shared/state/connection';
+import { AppShortcuts } from '../../app/AppShortcuts';
+import { AllConversationsScreen } from './AllConversationsScreen';
+import { HomeScreen } from './HomeScreen';
 import { AddServerScreen } from './ServerEditorScreen';
 import { ServersScreen } from './ServersScreen';
 import { WelcomeScreen } from './WelcomeScreen';
@@ -99,6 +103,39 @@ describe('group-a utils', () => {
     });
   });
 
+  it('transfers attachment data with the new draft and reports oversized transfers honestly', () => {
+    const dataUri = 'data:text/plain;base64,aGVsbG8=';
+    storage.writeJson(STORAGE_KEYS.drafts, {
+      'draft:new': { text: 'with file', files: [{ uri: dataUri, name: 'spec.txt', description: 'text/plain' }] },
+      other: 'keep',
+    });
+    localStorage.removeItem(STORAGE_KEYS.draftAttachments);
+    const transferred = transferNewDraftToSession('ses_files');
+    expect(transferred.result).toEqual({ ok: true });
+    expect(transferred.draft.files[0]?.uri).toBe(dataUri);
+    expect(storage.readJson(STORAGE_KEYS.drafts, {})).toEqual({
+      other: 'keep',
+      ses_files: 'with file',
+    });
+    expect(storage.readJson(STORAGE_KEYS.draftAttachments, {})).toEqual({
+      ses_files: [{ uri: dataUri, name: 'spec.txt', description: 'text/plain' }],
+    });
+
+    const bigUri = `data:application/octet-stream;base64,${'A'.repeat(1_100_000)}`;
+    storage.writeJson(STORAGE_KEYS.drafts, {
+      'draft:new': { text: 'too big', files: [{ uri: bigUri, name: 'big.bin' }] },
+      other: 'keep',
+    });
+    localStorage.removeItem(STORAGE_KEYS.draftAttachments);
+    const oversized = transferNewDraftToSession('ses_big');
+    expect(oversized.result.ok).toBe(false);
+    if (oversized.result.ok) throw new Error('expected failure');
+    expect(oversized.result.reason).toBe('too-large');
+    expect(oversized.draft.files[0]?.uri).toBe(bigUri);
+    expect(storage.readJson(STORAGE_KEYS.drafts, {})).toEqual({ other: 'keep' });
+    expect(storage.readJson(STORAGE_KEYS.draftAttachments, {})).toEqual({});
+  });
+
   it('labels pairing verdicts per spec', () => {
     const base = { rawUrl: 'x', display: 'x', origin: null, probed: false } as const;
     expect(pairingVerdictLabel({ ...base, verdict: 'answered', label: '' })).toBe('Answered');
@@ -109,6 +146,97 @@ describe('group-a utils', () => {
     expect(pairingVerdictLabel({ ...base, verdict: 'needs_cleartext_consent', label: '' })).toBe(
       'Skipped — unencrypted address needs permission',
     );
+  });
+});
+
+function makeSession(id: string, title: string): SessionInfo {
+  return {
+    id,
+    projectID: 'project',
+    cost: 0,
+    tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
+    time: { created: 1, updated: 2 },
+    title,
+    location: { directory: '/root/projects/my-app' },
+  };
+}
+
+function ShortcutLayout() {
+  return (
+    <>
+      <AppShortcuts />
+      <Outlet />
+    </>
+  );
+}
+
+describe('session list keyboard navigation', () => {
+  it('moves between running and recent rows with arrows and focuses conversation search with slash', async () => {
+    addProfile({
+      name: 'Keyboard Box',
+      url: 'https://example.test:4321',
+      username: 'opencode',
+      password: 'test-password',
+      activate: true,
+    });
+    const sessions = [
+      makeSession('ses_run', 'Running task'),
+      makeSession('ses_alpha', 'Alpha task'),
+      makeSession('ses_beta', 'Beta task'),
+    ];
+    vi.spyOn(api, 'listSessions').mockResolvedValue({ data: sessions });
+    vi.spyOn(api, 'getActiveSessions').mockResolvedValue({
+      ses_run: { type: 'running' },
+    });
+    vi.spyOn(api, 'listPermissions').mockResolvedValue([]);
+    vi.spyOn(api, 'listForms').mockResolvedValue([]);
+
+    renderRoutes(['/home'], (
+      <Route element={<ShortcutLayout />}>
+        <Route path="/home" element={<HomeScreen />} />
+        <Route path="/conversations" element={<AllConversationsScreen />} />
+      </Route>
+    ));
+
+    const runningRow = await screen.findByTestId('home-session-row-ses_run');
+    const alphaRow = await screen.findByTestId('home-session-row-ses_alpha');
+    const betaRow = await screen.findByTestId('home-session-row-ses_beta');
+
+    runningRow.focus();
+    fireEvent.keyDown(runningRow, { key: 'ArrowDown' });
+    expect(alphaRow).toHaveFocus();
+    fireEvent.keyDown(alphaRow, { key: 'ArrowDown' });
+    expect(betaRow).toHaveFocus();
+    fireEvent.keyDown(betaRow, { key: 'ArrowDown' });
+    expect(betaRow).toHaveFocus();
+    fireEvent.keyDown(betaRow, { key: 'ArrowUp' });
+    expect(alphaRow).toHaveFocus();
+    fireEvent.keyDown(alphaRow, { key: 'ArrowUp' });
+    expect(runningRow).toHaveFocus();
+
+    fireEvent.keyDown(runningRow, { key: '/' });
+    const search = await screen.findByTestId('conversations-search');
+    await waitFor(() => expect(search).toHaveFocus());
+
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll('[data-testid="conversations-list"] [data-session-row]').length,
+      ).toBe(3),
+    );
+    const rows = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '[data-testid="conversations-list"] [data-session-row]',
+      ),
+    );
+    search.blur();
+    rows[0].focus();
+    fireEvent.keyDown(rows[0], { key: 'ArrowDown' });
+    expect(rows[1]).toHaveFocus();
+    fireEvent.keyDown(rows[1], { key: 'ArrowUp' });
+    expect(rows[0]).toHaveFocus();
+
+    fireEvent.keyDown(rows[0], { key: '/' });
+    await waitFor(() => expect(search).toHaveFocus());
   });
 });
 

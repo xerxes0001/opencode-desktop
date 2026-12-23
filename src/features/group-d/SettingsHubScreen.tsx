@@ -8,6 +8,7 @@ import {
   ListRow,
   Mark,
   Screen,
+  SectionLabel,
   TopBar,
   type IconName,
 } from '../../shared/ui';
@@ -194,6 +195,54 @@ export function SettingsHubScreen() {
           ) : (
             <p className={cn('text-secondary')}>No settings match ‘{query.trim()}’.</p>
           )}
+
+          <div className={styles.sectionStack} data-testid="settings-shortcuts">
+            <SectionLabel>Keyboard shortcuts</SectionLabel>
+            <div className={styles.groupCard}>
+              <ListRow
+                leading={<Mark icon="keyboard" size="sm" tone="neutral" />}
+                title="Send prompt · new line"
+                supporting="Inside the composer"
+                trailing={<span className={styles.shortcutKeys}>Enter / Shift+Enter</span>}
+                twoLine
+              />
+              <ListRow
+                leading={<Mark icon="keyboard" size="sm" tone="neutral" />}
+                title="Force send"
+                supporting="In the composer, even with Enter-to-send off"
+                trailing={<span className={styles.shortcutKeys}>Ctrl/⌘+Enter</span>}
+                twoLine
+              />
+              <ListRow
+                leading={<Mark icon="keyboard" size="sm" tone="neutral" />}
+                title="Close overlay · clear focus"
+                supporting="Closes an open sheet, dialog or menu; otherwise clears focus"
+                trailing={<span className={styles.shortcutKeys}>Esc</span>}
+                twoLine
+              />
+              <ListRow
+                leading={<Mark icon="keyboard" size="sm" tone="neutral" />}
+                title="Move through session lists"
+                supporting="When a conversation row has focus"
+                trailing={<span className={styles.shortcutKeys}>↑ / ↓</span>}
+                twoLine
+              />
+              <ListRow
+                leading={<Mark icon="keyboard" size="sm" tone="neutral" />}
+                title="Focus conversation search"
+                supporting="On Home and All conversations"
+                trailing={<span className={styles.shortcutKeys}>/</span>}
+                twoLine
+              />
+              <ListRow
+                leading={<Mark icon="keyboard" size="sm" tone="neutral" />}
+                title="Jump to a conversation"
+                supporting="From anywhere"
+                trailing={<span className={styles.shortcutKeys}>Ctrl/⌘+K</span>}
+                twoLine
+              />
+            </div>
+          </div>
 
           <p className={styles.footerCaption}>{`OpenCode Desktop ${APP_VERSION}`}</p>
         </div>

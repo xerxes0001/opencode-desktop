@@ -10,6 +10,7 @@ import { FormRequestCard, PermissionCard } from '../group-c';
 import styles from './group-a.module.css';
 import { ServerSwitchSheet } from './ServerSwitchSheet';
 import { SessionRow } from './SessionRow';
+import { handleSessionListKeyDown } from './utils';
 
 let preservedRunningOnly = false;
 
@@ -115,7 +116,7 @@ export function HomeScreen() {
 
   return (
     <Screen width="home">
-      <div className={styles.stack}>
+      <div className={styles.stack} onKeyDown={handleSessionListKeyDown}>
         <header className={styles.homeHeader} data-testid="home-header">
           <div className={styles.homeTitleRow}>
             <div className={styles.brandLeft}>

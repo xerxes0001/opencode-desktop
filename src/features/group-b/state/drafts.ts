@@ -1,58 +1,57 @@
 import type { PromptFileAttachment } from '../../../shared/api/types';
-import { STORAGE_KEYS, storage } from '../../../shared/state/storage';
+import {
+  clearStoredSessionDraft,
+  getStoredSessionAttachments,
+  getStoredSessionDraft,
+  readStringDrafts,
+  saveStoredSessionDraft,
+  setStoredSessionDraftText,
+  type DraftStorageResult,
+} from '../../../shared/state/drafts';
+import { storage } from '../../../shared/state/storage';
 
 /* ------------------------------------------------------------------ */
 /* Per-session composer drafts                                         */
 /* ------------------------------------------------------------------ */
 
 /**
- * Drafts live in the shared drafts map as `{ [sessionId]: string }`.
- * Other feature groups (e.g. Group C review comments) may write keys into the
- * same map, so every write reads the current map first and preserves unknown
- * entries.
+ * Draft text lives in the shared drafts map as `{ [sessionId]: string }`.
+ * Other feature groups (e.g. Group C review comments or a new-conversation
+ * draft) may write keys into the same map, so every write updates the raw map
+ * and preserves unknown entries. Attachment data lives in its own map keyed by
+ * session ID.
  */
 export function readDrafts(): Record<string, string> {
-  const raw = storage.readJson<unknown>(STORAGE_KEYS.drafts, {});
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const result: Record<string, string> = {};
-  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof value === 'string') result[key] = value;
-  }
-  return result;
-}
-
-function writeDrafts(drafts: Record<string, string>): void {
-  try {
-    storage.writeJson(STORAGE_KEYS.drafts, drafts);
-  } catch (error) {
-    if (import.meta.env?.DEV) console.warn('[group-b] could not persist draft', error);
-  }
+  return readStringDrafts();
 }
 
 export function getSessionDraft(sessionId: string): string {
   if (!sessionId) return '';
-  return readDrafts()[sessionId] ?? '';
+  return getStoredSessionDraft(sessionId);
 }
 
-export function setSessionDraft(sessionId: string, text: string): void {
-  if (!sessionId) return;
-  const drafts = readDrafts();
-  if (!text) {
-    if (!(sessionId in drafts)) return;
-    delete drafts[sessionId];
-  } else {
-    if (drafts[sessionId] === text) return;
-    drafts[sessionId] = text;
-  }
-  writeDrafts(drafts);
+export function getSessionDraftAttachments(sessionId: string): PromptFileAttachment[] {
+  if (!sessionId) return [];
+  return getStoredSessionAttachments(sessionId);
+}
+
+export function setSessionDraft(sessionId: string, text: string): DraftStorageResult {
+  if (!sessionId) return { ok: true };
+  return setStoredSessionDraftText(sessionId, text);
+}
+
+export function saveSessionDraft(
+  sessionId: string,
+  text: string,
+  files: PromptFileAttachment[],
+): DraftStorageResult {
+  if (!sessionId) return { ok: true };
+  return saveStoredSessionDraft(sessionId, text, files);
 }
 
 export function clearSessionDraft(sessionId: string): void {
   if (!sessionId) return;
-  const drafts = readDrafts();
-  if (!(sessionId in drafts)) return;
-  delete drafts[sessionId];
-  writeDrafts(drafts);
+  clearStoredSessionDraft(sessionId);
 }
 
 /** Appends restored queued/cancelled text without clobbering an existing draft. */

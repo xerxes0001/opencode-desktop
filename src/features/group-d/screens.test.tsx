@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentInfo, ModelInfo } from '../../shared/api/types';
 import { getSettingsSnapshot, updateSettings } from '../../shared/state/settings';
 import { ToastHost } from '../../shared/ui';
@@ -94,6 +94,10 @@ beforeEach(() => {
   mocks.listModels.mockResolvedValue(MODELS);
 });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('Settings hub', () => {
   it('renders the five main rows with honest subtitles and navigates', async () => {
     const user = userEvent.setup();
@@ -106,6 +110,9 @@ describe('Settings hub', () => {
     expect(screen.getByTestId('settings-row-app')).toHaveTextContent('Appearance, notifications, voice');
     expect(screen.getByTestId('settings-row-help')).toHaveTextContent('About and diagnostics');
     expect(screen.queryByTestId('settings-row-voice')).not.toBeInTheDocument();
+    expect(screen.getByTestId('settings-shortcuts')).toHaveTextContent('Enter / Shift+Enter');
+    expect(screen.getByTestId('settings-shortcuts')).toHaveTextContent('Ctrl/⌘+Enter');
+    expect(screen.getByTestId('settings-shortcuts')).toHaveTextContent('Ctrl/⌘+K');
 
     await user.click(screen.getByTestId('settings-row-agent'));
     expect(screen.getByTestId('route-marker')).toHaveTextContent('/settings/agent');
@@ -296,10 +303,76 @@ describe('Notifications', () => {
     await waitFor(() => expect(screen.queryByText('Test notification')).not.toBeInTheDocument());
   });
 
-  it('states honestly that OS notifications are not available', () => {
+  it('states honestly when browser notifications are unsupported', () => {
+    vi.stubGlobal('Notification', undefined);
     renderScreen(<NotificationsScreen />, '/settings/notifications');
-    expect(screen.getByText(/System notifications aren’t available in this desktop build yet/)).toBeInTheDocument();
-    expect(screen.getByText(/drive in-app alerts only/)).toBeInTheDocument();
+    expect(screen.getByTestId('notification-permission-status')).toHaveTextContent(
+      'This browser doesn’t support system notifications. In-app alerts still work.',
+    );
+    expect(screen.queryByTestId('notification-enable-os')).not.toBeInTheDocument();
+    expect(screen.getByText(/Browser notifications reach you while this tab isn’t focused/)).toBeInTheDocument();
+  });
+
+  it('requests browser notification permission once from the Settings button, never on load', async () => {
+    const user = userEvent.setup();
+    class FakeNotification {
+      static permission: NotificationPermission = 'default';
+      static requestPermission = vi.fn(async (): Promise<NotificationPermission> => {
+        FakeNotification.permission = 'granted';
+        return 'granted';
+      });
+    }
+    vi.stubGlobal('Notification', FakeNotification);
+    renderScreen(<NotificationsScreen />, '/settings/notifications');
+
+    expect(FakeNotification.requestPermission).not.toHaveBeenCalled();
+    expect(screen.getByTestId('notification-permission-status')).toHaveTextContent(
+      'Allow browser notifications to get alerts when this tab isn’t focused.',
+    );
+    const enable = screen.getByTestId('notification-enable-os');
+    expect(enable).toHaveTextContent('Enable browser notifications');
+
+    await user.click(enable);
+    await waitFor(() => expect(FakeNotification.requestPermission).toHaveBeenCalledTimes(1));
+    expect(screen.getByTestId('notification-permission-status')).toHaveTextContent(
+      'Browser notifications are on.',
+    );
+    expect(screen.queryByTestId('notification-enable-os')).not.toBeInTheDocument();
+    expect(FakeNotification.requestPermission).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows denied browser notification status without offering the request button', async () => {
+    const user = userEvent.setup();
+    class FakeNotification {
+      static permission: NotificationPermission = 'default';
+      static requestPermission = vi.fn(async (): Promise<NotificationPermission> => {
+        FakeNotification.permission = 'denied';
+        return 'denied';
+      });
+    }
+    vi.stubGlobal('Notification', FakeNotification);
+    renderScreen(<NotificationsScreen />, '/settings/notifications');
+
+    await user.click(screen.getByTestId('notification-enable-os'));
+    await waitFor(() => expect(FakeNotification.requestPermission).toHaveBeenCalledTimes(1));
+    expect(screen.getByTestId('notification-permission-status')).toHaveTextContent(
+      'Browser notifications are blocked.',
+    );
+    expect(screen.queryByTestId('notification-enable-os')).not.toBeInTheDocument();
+  });
+
+  it('shows granted status without requesting permission again', () => {
+    class FakeNotification {
+      static permission: NotificationPermission = 'granted';
+      static requestPermission = vi.fn(async (): Promise<NotificationPermission> => 'granted');
+    }
+    vi.stubGlobal('Notification', FakeNotification);
+    renderScreen(<NotificationsScreen />, '/settings/notifications');
+    expect(screen.getByTestId('notification-permission-status')).toHaveTextContent(
+      'Browser notifications are on.',
+    );
+    expect(screen.queryByTestId('notification-enable-os')).not.toBeInTheDocument();
+    expect(FakeNotification.requestPermission).not.toHaveBeenCalled();
   });
 });
 

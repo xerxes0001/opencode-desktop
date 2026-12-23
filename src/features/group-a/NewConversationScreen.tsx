@@ -5,6 +5,10 @@ import { errorDetails, toAppError } from '../../shared/api/errors';
 import type { ProjectInfo, PromptFileAttachment } from '../../shared/api/types';
 import { useApprovalsStore } from '../../shared/state/approvals';
 import { useConnection } from '../../shared/state/connection';
+import {
+  draftStorageNotice,
+  type DraftStorageFailure,
+} from '../../shared/state/drafts';
 import { openModelPicker } from '../../shared/state/modelPicker';
 import { useSettings } from '../../shared/state/settings';
 import { STORAGE_KEYS, storage } from '../../shared/state/storage';
@@ -59,10 +63,12 @@ export function NewConversationScreen() {
   const [projectsError, setProjectsError] = useState<{ message: string; details?: string } | null>(null);
   const [projectSheetOpen, setProjectSheetOpen] = useState(false);
 
-  const [draft, setDraft] = useState(() => loadNewDraft().text);
+  const [initialDraft] = useState(() => loadNewDraft());
+  const [draft, setDraft] = useState(initialDraft.text);
   const [attachments, setAttachments] = useState<DraftAttachment[]>(() =>
-    loadNewDraft().files.map((f) => ({ ...f, id: newId('att') })),
+    initialDraft.files.map((f) => ({ ...f, id: newId('att') })),
   );
+  const [draftStorageError, setDraftStorageError] = useState<DraftStorageFailure | null>(null);
   const [sending, setSending] = useState(false);
   const [createError, setCreateError] = useState<{ message: string; details?: string } | null>(null);
   const [validAgent, setValidAgent] = useState<string | undefined>(settings.defaultAgent ?? undefined);
@@ -70,7 +76,8 @@ export function NewConversationScreen() {
 
   // Persist draft (text + attachments) under draft:new.
   useEffect(() => {
-    saveNewDraft({ text: draft, files: attachments.map(stripAttachment) });
+    const result = saveNewDraft({ text: draft, files: attachments.map(stripAttachment) });
+    setDraftStorageError(result.ok ? null : result);
   }, [draft, attachments]);
 
   // Validate a stored default agent against the server list when one is set.
@@ -217,14 +224,21 @@ export function NewConversationScreen() {
     } catch {
       sendingRef.current = false;
       setSending(false);
-      transferNewDraftToSession(sessionId);
+      const transfer = transferNewDraftToSession(sessionId, {
+        text,
+        files: attachments.map(stripAttachment),
+      });
       toast({
         message: 'Conversation started, but the message wasn’t sent.',
         tone: 'attention',
       });
       navigate(`/session/${encodeURIComponent(sessionId)}`, {
         replace: true,
-        state: { promptError: 'Conversation started, but the message wasn’t sent.' },
+        state: {
+          promptError: 'Conversation started, but the message wasn’t sent.',
+          pendingDraft: transfer.result.ok ? undefined : transfer.draft,
+          draftStorageError: transfer.result.ok ? undefined : transfer.result,
+        },
       });
       return;
     }
@@ -305,6 +319,13 @@ export function NewConversationScreen() {
         </div>
 
         <div className={styles.composerDock}>
+          {draftStorageError && (
+            <Notice
+              tone="attention"
+              {...draftStorageNotice(draftStorageError)}
+              data-testid="new-draft-storage-notice"
+            />
+          )}
           {createError && (
             <Notice
               tone="attention"

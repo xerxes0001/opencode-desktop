@@ -1,11 +1,35 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import {
+  getBrowserNotificationPermission,
+  requestBrowserNotificationPermission,
+  type BrowserNotificationPermission,
+} from '../../shared/notifications';
 import { useSettings } from '../../shared/state/settings';
 import { toast } from '../../shared/state/toast';
 import { Button, Field, Icon, InAppAlert, Mark, Screen, SectionLabel, Switch, TopBar } from '../../shared/ui';
 import { isQuietAt, isValidTimeString } from './helpers';
 import { useBack } from './hooks';
 import styles from './group-d.module.css';
+
+function permissionStatusCopy(
+  permission: BrowserNotificationPermission,
+  requested: boolean,
+): string {
+  switch (permission) {
+    case 'granted':
+      return 'Browser notifications are on. OpenCode can alert you when this tab isn’t focused.';
+    case 'denied':
+      return 'Browser notifications are blocked. Allow them in your browser settings if you change your mind; in-app alerts still work.';
+    case 'unsupported':
+      return 'This browser doesn’t support system notifications. In-app alerts still work.';
+    case 'default':
+    default:
+      return requested
+        ? 'Browser notification permission wasn’t granted. In-app alerts still work.'
+        : 'Allow browser notifications to get alerts when this tab isn’t focused.';
+  }
+}
 
 export function NotificationsScreen() {
   const onBack = useBack('/settings/app');
@@ -16,6 +40,11 @@ export function NotificationsScreen() {
   const [toDraft, setToDraft] = useState(notifications.quietTo);
   const [formatError, setFormatError] = useState<string | null>(null);
   const [testAlertVisible, setTestAlertVisible] = useState(false);
+  const [permission, setPermission] = useState<BrowserNotificationPermission>(() =>
+    getBrowserNotificationPermission(),
+  );
+  const [requestingPermission, setRequestingPermission] = useState(false);
+  const [permissionRequested, setPermissionRequested] = useState(false);
 
   const equalTimes = fromDraft === toDraft && isValidTimeString(fromDraft) && isValidTimeString(toDraft);
 
@@ -29,6 +58,15 @@ export function NotificationsScreen() {
     }
     setFormatError(null);
     settings.updateNotifications(which === 'from' ? { quietFrom: value } : { quietTo: value });
+  };
+
+  const handleEnableSystemNotifications = async () => {
+    if (permission !== 'default' || requestingPermission || permissionRequested) return;
+    setRequestingPermission(true);
+    const result = await requestBrowserNotificationPermission();
+    setPermission(result);
+    setPermissionRequested(true);
+    setRequestingPermission(false);
   };
 
   const handleTestNotification = () => {
@@ -53,9 +91,36 @@ export function NotificationsScreen() {
           <div>
             <div className={styles.bannerTitle}>Stay in the loop</div>
             <p className={styles.bannerBody}>
-              OpenCode Desktop can alert you inside the app when work finishes or the agent needs an
-              answer. System notifications aren’t available in this desktop build yet.
+              OpenCode Desktop can alert you when work finishes, the agent needs an answer, or a run
+              fails. Browser notifications reach you while this tab isn’t focused once you allow
+              them here; in-app alerts keep working either way.
             </p>
+          </div>
+        </div>
+
+        <div className={styles.sectionStack}>
+          <SectionLabel>Browser notifications</SectionLabel>
+          <div className={styles.groupCard} data-testid="notification-permission">
+            <div className={styles.switchCardInner}>
+              <p className={styles.noteText} data-testid="notification-permission-status">
+                {permissionStatusCopy(permission, permissionRequested)}
+              </p>
+              {permission === 'default' && !permissionRequested && (
+                <div className={styles.inlineActions}>
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    leadingIcon="bell"
+                    loading={requestingPermission}
+                    disabled={requestingPermission}
+                    onClick={() => void handleEnableSystemNotifications()}
+                    data-testid="notification-enable-os"
+                  >
+                    Enable browser notifications
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -65,7 +130,7 @@ export function NotificationsScreen() {
             <div className={styles.switchCardInner}>
               <Switch
                 label="Finished work"
-                description="When a reply or run completes."
+                description="When a reply or run completes or fails."
                 checked={notifications.finished}
                 onChange={(next) => settings.updateNotifications({ finished: next })}
                 data-testid="notification-finished"
@@ -92,7 +157,7 @@ export function NotificationsScreen() {
             <div className={styles.switchCardInner}>
               <Switch
                 label="Quiet hours"
-                description="Pause in-app alerts during the hours below."
+                description="Pause alerts during the hours below."
                 checked={notifications.quietHours}
                 onChange={(next) => settings.updateNotifications({ quietHours: next })}
                 data-testid="notification-quiet-hours"
@@ -140,11 +205,12 @@ export function NotificationsScreen() {
               Send test notification
             </Button>
             <p className={styles.noteText}>
-              This shows an in-app alert only. System notifications aren’t wired in this build, and
-              these preferences currently drive in-app alerts only.
+              This shows an in-app test alert. Browser notifications use the permission above and
+              appear when this tab isn’t focused.
             </p>
             <p className={styles.noteText}>
-              <Icon name="info" size="inline" /> In-app alerts appear while OpenCode Desktop is open.
+              <Icon name="info" size="inline" /> In-app alerts still appear while OpenCode Desktop is
+              open, even if browser notifications are blocked.
             </p>
           </div>
         </div>
