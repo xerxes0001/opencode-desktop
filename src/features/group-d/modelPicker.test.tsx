@@ -33,7 +33,7 @@ vi.mock('../../shared/api/api', () => ({
     getActiveSessions: vi.fn().mockResolvedValue({}),
   },
   setApiConnection: vi.fn(),
-  getApiConnection: () => ({ baseUrl: 'http://127.0.0.1:4097', username: 'opencode', password: 'test' }),
+  getApiConnection: () => ({ baseUrl: 'http://example.invalid', username: 'opencode', password: 'test-only-not-a-secret' }),
 }));
 
 const BIG_PICKLE: ModelInfo = {

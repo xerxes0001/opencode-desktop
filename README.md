@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open <http://127.0.0.1:1420>. The app starts with an empty runtime profile: enter your server address and password in the UI, or scan/import a pairing payload. **No server address, username or password is hardcoded in source, fixtures or tests.**
+Open <http://127.0.0.1:1420>. The app starts with an empty runtime profile: enter your server address and password in the UI, or paste a pairing payload. **No real server address, username or password is hardcoded as a default or committed in fixtures; tests use fake values.** The `http://127.0.0.1:4097` text in the Add-server address field is inert placeholder copy from the spec, never a functional default.
 
 The server must be an OpenCode 2 server with HTTP Basic auth (verified live against OpenCode 2.1.1; default username `opencode`). For a local server, the address is typically `http://127.0.0.1:4097`, but you can add any reachable loopback, LAN or HTTPS address and switch between saved servers under **Servers**.
 
