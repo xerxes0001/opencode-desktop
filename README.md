@@ -1,8 +1,14 @@
 # OpenCode Desktop
 
+This is an unofficial desktop port of the OpenCode mobile client's interface, built on MIT-licensed work.
+
 A clean-room, browser-first desktop client for **OpenCode 2** servers, built with React, TypeScript and Vite. It reproduces the screens, flows and Graphite visual language described in [`docs/phase-1-spec.md`](docs/phase-1-spec.md) without reusing any code or assets from the Android reference app.
 
 The browser build on the Vite dev server is the verified target. A Tauri 2 wrapper configuration is included for packaging on a real laptop later; see [Wrapping with Tauri 2 later](#wrapping-with-tauri-2-later).
+
+## Running it on your own machine
+
+Install the OpenCode agent on that machine, start it so it listens on 127.0.0.1:4097, run npm install and npm run dev here, open the app and enter that address.
 
 ## Run in the browser
 
