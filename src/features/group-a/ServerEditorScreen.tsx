@@ -117,6 +117,16 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
   );
   const savedPasswordExists = isEdit && existing ? hasPasswordForProfile(existing.id) : false;
 
+  // Keep credential inputs out of serialized DOM markup (no value attribute reflections).
+  const writePassword = (next: string) => {
+    setPassword(next);
+    if (passwordRef.current) passwordRef.current.value = next;
+  };
+  const writePairingText = (next: string) => {
+    setPairingText(next);
+    if (pairingRef.current) pairingRef.current.value = next;
+  };
+
   useEffect(() => {
     if (showPairingField) pairingRef.current?.focus();
   }, [showPairingField]);
@@ -209,7 +219,7 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
           password: password,
           activate: true,
         });
-        setPassword('');
+        writePassword('');
         navigate(next ?? '/home', { replace: true });
         return true;
       }
@@ -223,7 +233,7 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
         },
         newPassword,
       );
-      setPassword('');
+      writePassword('');
       return true;
     } catch (err) {
       setSaveError({
@@ -293,7 +303,7 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
 
   const handlePastePasswordButton = async () => {
     const text = await readClipboardText();
-    if (text) setPassword(cleanPastedPassword(text));
+    if (text) writePassword(cleanPastedPassword(text));
     passwordRef.current?.focus();
   };
 
@@ -301,7 +311,7 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
     const text = event.clipboardData?.getData('text');
     if (!text) return;
     event.preventDefault();
-    setPassword(cleanPastedPassword(text));
+    writePassword(cleanPastedPassword(text));
   };
 
   const revealReplacePassword = () => {
@@ -335,7 +345,7 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
   };
 
   const parseAndProbe = async (raw: string, confirmedCleartext: Iterable<string> = []) => {
-    setPairingText('');
+    writePairingText('');
     const parsed = parsePairingPayload(raw);
     if (!parsed.ok) {
       setPairingError(parsed.message);
@@ -376,7 +386,7 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
     setPairingPayload(null);
     setSelection(null);
     setPairingError(null);
-    setPairingText('');
+    writePairingText('');
     setPairingConsent(false);
     setConsentAttempted(false);
     setLastHeld([]);
@@ -427,7 +437,6 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
       autoComplete="off"
       spellCheck={false}
       mono={showPassword}
-      value={password}
       onChange={(e) => setPassword(e.target.value)}
       onPaste={handlePasswordPaste}
       disabled={testing || saving}
@@ -556,7 +565,6 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
                         ref={pairingRef}
                         label="Pairing code"
                         helper="Paste the pairing code here."
-                        value={pairingText}
                         onChange={(e) => setPairingText(e.target.value)}
                         onPaste={handlePairingFieldPaste}
                         mono
@@ -757,7 +765,7 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
                           variant="ghost"
                           size="sm"
                           onClick={() => {
-                            setPassword('');
+                            writePassword('');
                             setShowPassword(false);
                             setReplaceMode(false);
                           }}

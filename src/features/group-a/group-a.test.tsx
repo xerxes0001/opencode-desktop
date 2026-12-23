@@ -181,6 +181,7 @@ describe('AddServerScreen manual form', () => {
 
     fireEvent.click(screen.getByTestId('server-password-paste'));
     await waitFor(() => expect(password.value).toBe('pasted-secret'));
+    expect(password.hasAttribute('value')).toBe(false);
 
     fireEvent.click(screen.getByTestId('server-password-visibility'));
     expect(password.type).toBe('text');
