@@ -26,7 +26,13 @@ import { projectDisplayName } from '../../shared/utils/basename';
 import { variantLabel } from '../../shared/utils/format';
 import { newId } from '../../shared/utils/id';
 import styles from './group-a.module.css';
-import { clearNewDraft, loadNewDraft, saveNewDraft, useBack } from './utils';
+import {
+  clearNewDraft,
+  loadNewDraft,
+  saveNewDraft,
+  transferNewDraftToSession,
+  useBack,
+} from './utils';
 
 interface DraftAttachment extends PromptFileAttachment {
   id: string;
@@ -211,6 +217,7 @@ export function NewConversationScreen() {
     } catch {
       sendingRef.current = false;
       setSending(false);
+      transferNewDraftToSession(sessionId);
       toast({
         message: 'Conversation started, but the message wasn’t sent.',
         tone: 'attention',

@@ -15,7 +15,9 @@ import {
   manualProbeVerdict,
   pairingVerdictLabel,
   safeInternalPath,
+  transferNewDraftToSession,
 } from './utils';
+import { STORAGE_KEYS, storage } from '../../shared/state/storage';
 
 function clearProfiles() {
   for (const p of [...getConnectionSnapshot().profiles]) removeProfile(p.id);
@@ -83,6 +85,18 @@ describe('group-a utils', () => {
     expect(manualProbeVerdict(new HttpError(404, 'nope'), false).message).toBe(
       "This doesn't look like an OpenCode 2 server.",
     );
+  });
+
+  it('moves a failed new-conversation draft into the created session key', () => {
+    storage.writeJson(STORAGE_KEYS.drafts, {
+      'draft:new': { text: 'unsent first prompt', files: [] },
+      other: 'keep',
+    });
+    transferNewDraftToSession('ses_new');
+    expect(storage.readJson(STORAGE_KEYS.drafts, {})).toEqual({
+      other: 'keep',
+      ses_new: 'unsent first prompt',
+    });
   });
 
   it('labels pairing verdicts per spec', () => {

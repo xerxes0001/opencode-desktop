@@ -187,6 +187,24 @@ export function clearNewDraft(): void {
   saveNewDraft({ text: '', files: [] });
 }
 
+/** Moves a failed first-prompt draft into the created session's composer draft. */
+export function transferNewDraftToSession(sessionId: string): void {
+  if (!sessionId) return;
+  try {
+    const record = readDraftsRecord();
+    const entry = record[DRAFT_KEY];
+    const text =
+      entry && typeof entry === 'object' && typeof (entry as { text?: unknown }).text === 'string'
+        ? (entry as { text: string }).text
+        : '';
+    delete record[DRAFT_KEY];
+    if (text) record[sessionId] = text;
+    storage.writeJson(STORAGE_KEYS.drafts, record);
+  } catch {
+    // Best-effort; the failure notice still appears in the conversation.
+  }
+}
+
 export async function readClipboardText(): Promise<string | null> {
   try {
     if (typeof navigator === 'undefined' || !navigator.clipboard?.readText) return null;

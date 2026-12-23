@@ -59,7 +59,7 @@ function scrollBehavior(): ScrollBehavior {
 }
 
 export function ReviewScreen() {
-  const { sessionId = '' } = useParams<{ sessionId: string }>();
+  const { id: sessionId = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const wide = useWideLayout();
   const { status } = useConnection();

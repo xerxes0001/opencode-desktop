@@ -142,7 +142,7 @@ export function ConversationScreen() {
 
   const locationState = (
     location.state && typeof location.state === 'object' ? location.state : null
-  ) as { focusComposer?: boolean; focusTool?: unknown } | null;
+  ) as { focusComposer?: boolean; focusTool?: unknown; promptError?: unknown } | null;
 
   const {
     session,
@@ -222,6 +222,7 @@ export function ConversationScreen() {
   const [sending, setSending] = useState(false);
   const sendingRef = useRef(false);
   const [sendError, setSendError] = useState<AppError | null>(null);
+  const [promptError, setPromptError] = useState<string | null>(null);
   const [stopping, setStopping] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [continuing, setContinuing] = useState(false);
@@ -240,6 +241,7 @@ export function ConversationScreen() {
     setDraftState(getSessionDraft(sessionId));
     setAttachments([]);
     setSendError(null);
+    setPromptError(null);
     setOfflineQueue(getSessionOfflineQueue(sessionId));
     setQueueBlockedState(false);
     queueBlockedRef.current = false;
@@ -285,6 +287,14 @@ export function ConversationScreen() {
       setFocusRequest((value) => value + 1);
     }
   }, [location.key, locationState?.focusComposer]);
+
+  useEffect(() => {
+    setPromptError(
+      typeof locationState?.promptError === 'string' && locationState.promptError.trim()
+        ? locationState.promptError
+        : null,
+    );
+  }, [location.key, locationState?.promptError]);
 
   const focusTool = useMemo(() => {
     const fromQuery = new URLSearchParams(location.search).get('focusTool');
@@ -458,6 +468,7 @@ export function ConversationScreen() {
     const files = attachments.length ? attachments : undefined;
     if (!trimmed && !files?.length) return;
     setSendError(null);
+    setPromptError(null);
 
     if (connectionStatusRef.current === 'offline') {
       const item: OfflineQueueItem = {
@@ -1366,17 +1377,17 @@ export function ConversationScreen() {
               onCancelInbox={handleCancelInbox}
             />
           )}
-          {sendError && (
+          {(promptError || sendError) && (
             <Notice
               tone="attention"
-              title="Couldn’t send this message."
+              title={promptError ?? 'Couldn’t send this message.'}
               message={
-                sendError.message &&
+                !promptError && sendError?.message &&
                 sendError.message !== 'Couldn’t send this message.'
                   ? sendError.message
                   : undefined
               }
-              details={sendErrorDetails(sendError)}
+              details={!promptError && sendError ? sendErrorDetails(sendError) : undefined}
               action={
                 <Button
                   variant="secondary"
@@ -1389,7 +1400,7 @@ export function ConversationScreen() {
                   Retry
                 </Button>
               }
-              data-testid="chat-send-error"
+              data-testid={promptError ? 'chat-prompt-error' : 'chat-send-error'}
             />
           )}
           <ConversationComposer
