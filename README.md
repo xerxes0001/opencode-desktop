@@ -1,6 +1,6 @@
 # OpenCode Desktop
 
-This is an unofficial desktop port of the OpenCode mobile client's interface, built on MIT-licensed work.
+This is an unofficial desktop port of the OpenCode mobile client's interface (dzianisv/opencode-mobile), built on MIT-licensed work — Copyright (c) 2026 VIBE TECHNOLOGIES, LLC.
 
 A clean-room, browser-first desktop client for **OpenCode 2** servers, built with React, TypeScript and Vite. It reproduces the screens, flows and Graphite visual language described in [`docs/phase-1-spec.md`](docs/phase-1-spec.md) without reusing any code or assets from the Android reference app.
 
