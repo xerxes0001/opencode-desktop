@@ -39,6 +39,7 @@ import { ToastHost } from '../shared/ui';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { AppShell } from './AppShell';
 import { NotFoundScreen } from './NotFoundScreen';
+import { NotificationHost } from './NotificationHost';
 
 function BootstrapRedirect() {
   const { profiles, activeProfileId } = useConnection();
@@ -117,6 +118,7 @@ export function App() {
         <FormRendererHost />
         <ModelPickerHost />
         <ToastHost />
+        <NotificationHost />
       </HashRouter>
     </AppErrorBoundary>
   );
