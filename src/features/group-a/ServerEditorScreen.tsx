@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type ClipboardEvent,
@@ -26,6 +27,7 @@ import {
   hasPasswordForProfile,
   useConnection,
 } from '../../shared/state/connection';
+import { useSettings } from '../../shared/state/settings';
 import {
   Button,
   Card,
@@ -70,6 +72,9 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
   const params = useParams();
   const [searchParams] = useSearchParams();
   const conn = useConnection();
+  const settings = useSettings();
+  const rememberPasswordId = useId();
+  const rememberPasswordNoteId = `${rememberPasswordId}-note`;
   const { profiles, profile: activeProfile, status, errorDetail, error: connError, retryNow } = conn;
   const goBackToServers = useBack('/servers');
   const goBackAdd = useBack(profiles.length > 0 ? '/servers' : '/welcome');
@@ -837,6 +842,26 @@ function ServerEditor({ mode }: { mode: 'add' | 'edit' }) {
                 )}
               </div>
             )}
+
+            <div className={styles.rememberRow}>
+              <input
+                id={rememberPasswordId}
+                type="checkbox"
+                className={styles.rememberCheckbox}
+                checked={settings.rememberPasswords}
+                onChange={(event) => settings.setRememberPasswords(event.target.checked)}
+                aria-describedby={rememberPasswordNoteId}
+                data-testid="remember-password-checkbox"
+              />
+              <div className={styles.rememberText}>
+                <label htmlFor={rememberPasswordId} className={styles.rememberLabel}>
+                  Remember the password on this computer
+                </label>
+                <span id={rememberPasswordNoteId} className={styles.rememberNote}>
+                  Keeps the password in this browser.
+                </span>
+              </div>
+            </div>
 
             {saveError && (
               <Notice

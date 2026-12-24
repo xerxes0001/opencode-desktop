@@ -15,70 +15,89 @@ export const STORAGE_KEYS = {
   notificationsRead: 'ocd.notificationsRead.v1',
 } as const;
 
-const memory = new Map<string, string>();
+export interface StorageBackend {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+  readJson<T>(key: string, fallback: T): T;
+  writeJson(key: string, value: unknown): void;
+  remove(key: string): void;
+}
 
-function browserStorage(): Storage | null {
+type StorageKind = 'localStorage' | 'sessionStorage';
+
+function browserStorage(kind: StorageKind): Storage | null {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return null;
-    return window.localStorage;
+    if (typeof window === 'undefined') return null;
+    const backend = window[kind];
+    return backend ?? null;
   } catch {
     return null;
   }
 }
 
-export const storage = {
-  getItem(key: string): string | null {
-    try {
-      const backend = browserStorage();
-      const value = backend ? backend.getItem(key) : null;
-      return value ?? memory.get(key) ?? null;
-    } catch {
-      return memory.get(key) ?? null;
-    }
-  },
+function createStorage(kind: StorageKind): StorageBackend {
+  const memory = new Map<string, string>();
 
-  setItem(key: string, value: string): void {
-    try {
-      const backend = browserStorage();
-      if (backend) {
-        backend.setItem(key, value);
-      } else {
-        memory.set(key, value);
+  return {
+    getItem(key: string): string | null {
+      try {
+        const backend = browserStorage(kind);
+        const value = backend ? backend.getItem(key) : null;
+        return value ?? memory.get(key) ?? null;
+      } catch {
+        return memory.get(key) ?? null;
       }
-    } catch (error) {
-      // Keep a best-effort in-memory copy only when a storage backend exists but refuses writes?
-      // No: callers need to know persistence failed, so surface StorageError instead of pretending.
-      const detail = error instanceof Error ? error.message : String(error);
-      throw new StorageError("Couldn't save this on this computer.", detail);
-    }
-  },
+    },
 
-  removeItem(key: string): void {
-    try {
-      const backend = browserStorage();
-      if (backend) backend.removeItem(key);
-      memory.delete(key);
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      throw new StorageError("Couldn't update saved data on this computer.", detail);
-    }
-  },
+    setItem(key: string, value: string): void {
+      try {
+        const backend = browserStorage(kind);
+        if (backend) {
+          backend.setItem(key, value);
+        } else {
+          memory.set(key, value);
+        }
+      } catch (error) {
+        // Surface persistence failures so callers can roll back in-memory state.
+        const detail = error instanceof Error ? error.message : String(error);
+        throw new StorageError("Couldn't save this on this computer.", detail);
+      }
+    },
 
-  readJson<T>(key: string, fallback: T): T {
-    const raw = this.getItem(key);
-    if (!raw) return fallback;
-    try {
-      return JSON.parse(raw) as T;
-    } catch {
-      return fallback;
-    }
-  },
+    removeItem(key: string): void {
+      try {
+        const backend = browserStorage(kind);
+        if (backend) backend.removeItem(key);
+        memory.delete(key);
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        throw new StorageError("Couldn't update saved data on this computer.", detail);
+      }
+    },
 
-  writeJson(key: string, value: unknown): void {
-    this.setItem(key, JSON.stringify(value));
-  },
+    readJson<T>(key: string, fallback: T): T {
+      const raw = this.getItem(key);
+      if (!raw) return fallback;
+      try {
+        return JSON.parse(raw) as T;
+      } catch {
+        return fallback;
+      }
+    },
 
-  remove(key: string): void {
-    this.removeItem(key);
-  },
-};
+    writeJson(key: string, value: unknown): void {
+      this.setItem(key, JSON.stringify(value));
+    },
+
+    remove(key: string): void {
+      this.removeItem(key);
+    },
+  };
+}
+
+/** Persistent browser storage backed by `window.localStorage`. */
+export const storage = createStorage('localStorage');
+
+/** Tab-scoped storage backed by `window.sessionStorage`, used for passwords by default. */
+export const sessionStorage = createStorage('sessionStorage');

@@ -13,7 +13,8 @@ import type { EventEnvelope, ServerInfo, ServerProfile } from '../api/types';
 import { normalizeServerUrl } from '../api/url';
 import { newId } from '../utils/id';
 import { createStore } from './createStore';
-import { STORAGE_KEYS, storage } from './storage';
+import { getSettingsSnapshot, subscribeSettings } from './settings';
+import { STORAGE_KEYS, sessionStorage, storage } from './storage';
 
 export type ConnectionStatus = 'idle' | 'connecting' | 'online' | 'offline' | 'unauthorized';
 
@@ -79,10 +80,44 @@ function sanitizeSecrets(value: unknown): Record<string, string> {
   return result;
 }
 
+function secretsBackend(rememberPasswords: boolean) {
+  return rememberPasswords ? storage : sessionStorage;
+}
+
+// Older builds kept the whole password map in localStorage. Move any leftover copy
+// into session storage and remove the persistent key on startup.
+function migrateLegacySecrets(): void {
+  const legacy = storage.getItem(STORAGE_KEYS.secrets);
+  if (legacy === null) return;
+  sessionStorage.setItem(STORAGE_KEYS.secrets, legacy);
+  storage.removeItem(STORAGE_KEYS.secrets);
+}
+
+function syncSecretsBackend(rememberPasswords: boolean): void {
+  if (rememberPasswords) {
+    storage.writeJson(STORAGE_KEYS.secrets, secrets);
+    sessionStorage.removeItem(STORAGE_KEYS.secrets);
+  } else {
+    sessionStorage.writeJson(STORAGE_KEYS.secrets, secrets);
+    storage.removeItem(STORAGE_KEYS.secrets);
+  }
+}
+
+migrateLegacySecrets();
+const initialRememberPasswords = getSettingsSnapshot().rememberPasswords;
+if (initialRememberPasswords && storage.getItem(STORAGE_KEYS.secrets) === null) {
+  const sessionSecrets = sessionStorage.getItem(STORAGE_KEYS.secrets);
+  if (sessionSecrets !== null) {
+    storage.setItem(STORAGE_KEYS.secrets, sessionSecrets);
+    sessionStorage.removeItem(STORAGE_KEYS.secrets);
+  }
+}
+
 const hydratedProfiles = sanitizeProfiles(storage.readJson<unknown>(STORAGE_KEYS.profiles, []));
 let secrets: Record<string, string> = sanitizeSecrets(
-  storage.readJson<unknown>(STORAGE_KEYS.secrets, {}),
+  secretsBackend(initialRememberPasswords).readJson<unknown>(STORAGE_KEYS.secrets, {}),
 );
+let rememberPasswordsPreference = initialRememberPasswords;
 const storedActiveId = storage.getItem(STORAGE_KEYS.activeProfileId);
 const initialActiveId =
   storedActiveId && hydratedProfiles.some((p) => p.id === storedActiveId)
@@ -101,6 +136,13 @@ const store = createStore<ConnectionState>({
   errorDetail: null,
   generation: 0,
   initialized: false,
+});
+
+subscribeSettings(() => {
+  const rememberPasswords = getSettingsSnapshot().rememberPasswords;
+  if (rememberPasswords === rememberPasswordsPreference) return;
+  rememberPasswordsPreference = rememberPasswords;
+  syncSecretsBackend(rememberPasswords);
 });
 
 const RETRY_MS = [1_000, 2_000, 4_000, 8_000, 15_000] as const;
@@ -142,7 +184,10 @@ function syncApiConnection(): void {
 function persistAll(profiles: ServerProfile[], activeId: string | null, nextSecrets: Record<string, string>): void {
   // Keep this order deterministic; if a write fails, callers roll back in-memory state.
   storage.writeJson(STORAGE_KEYS.profiles, profiles);
-  storage.writeJson(STORAGE_KEYS.secrets, nextSecrets);
+  secretsBackend(getSettingsSnapshot().rememberPasswords).writeJson(
+    STORAGE_KEYS.secrets,
+    nextSecrets,
+  );
   if (activeId) storage.setItem(STORAGE_KEYS.activeProfileId, activeId);
   else storage.removeItem(STORAGE_KEYS.activeProfileId);
 }

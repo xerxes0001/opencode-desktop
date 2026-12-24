@@ -21,6 +21,7 @@ export interface SettingsState {
   theme: ThemeId;
   textSize: TextSize;
   reduceMotion: boolean;
+  rememberPasswords: boolean;
   defaultModel: ModelRef | null;
   defaultAgent: string | null;
   showReasoning: boolean;
@@ -46,6 +47,7 @@ const DEFAULT_SETTINGS: SettingsState = {
   theme: DEFAULT_THEME,
   textSize: 'default',
   reduceMotion: false,
+  rememberPasswords: false,
   defaultModel: null,
   defaultAgent: null,
   showReasoning: true,
@@ -72,6 +74,7 @@ function loadSettings(): SettingsState {
     theme: isThemeId(raw.theme) ? raw.theme : DEFAULT_THEME,
     textSize: raw.textSize === 'large' ? 'large' : 'default',
     reduceMotion: Boolean(raw.reduceMotion),
+    rememberPasswords: raw.rememberPasswords === true,
     defaultModel: sanitizeModelRef(raw.defaultModel),
     defaultAgent: typeof raw.defaultAgent === 'string' && raw.defaultAgent ? raw.defaultAgent : null,
     showReasoning: raw.showReasoning !== false,
@@ -159,6 +162,10 @@ export function setReduceMotion(reduceMotion: boolean): void {
   updateSettings({ reduceMotion });
 }
 
+export function setRememberPasswords(rememberPasswords: boolean): void {
+  updateSettings({ rememberPasswords });
+}
+
 export function setDefaultModel(defaultModel: ModelRef | null): void {
   updateSettings({ defaultModel });
 }
@@ -183,6 +190,10 @@ export function getSettingsSnapshot(): SettingsState {
   return store.getState();
 }
 
+export function subscribeSettings(listener: () => void): () => void {
+  return store.subscribe(listener);
+}
+
 export function useSettings(): SettingsState & {
   resolvedMode: 'light' | 'dark';
   updateSettings: typeof updateSettings;
@@ -190,6 +201,7 @@ export function useSettings(): SettingsState & {
   setTheme: typeof setTheme;
   setTextSize: typeof setTextSize;
   setReduceMotion: typeof setReduceMotion;
+  setRememberPasswords: typeof setRememberPasswords;
   setDefaultModel: typeof setDefaultModel;
   setDefaultAgent: typeof setDefaultAgent;
   setShowReasoning: typeof setShowReasoning;
@@ -209,6 +221,7 @@ export function useSettings(): SettingsState & {
     setTheme,
     setTextSize,
     setReduceMotion,
+    setRememberPasswords,
     setDefaultModel,
     setDefaultAgent,
     setShowReasoning,

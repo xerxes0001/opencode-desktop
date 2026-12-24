@@ -21,6 +21,7 @@ import {
   safeInternalPath,
   transferNewDraftToSession,
 } from './utils';
+import { getSettingsSnapshot, updateSettings } from '../../shared/state/settings';
 import { STORAGE_KEYS, storage } from '../../shared/state/storage';
 
 function clearProfiles() {
@@ -47,10 +48,12 @@ function renderRoutes(entries: string[], routes: React.ReactNode) {
 
 beforeEach(() => {
   clearProfiles();
+  updateSettings({ rememberPasswords: false });
 });
 
 afterEach(() => {
   clearProfiles();
+  updateSettings({ rememberPasswords: false });
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -351,6 +354,25 @@ describe('AddServerScreen manual form', () => {
 
     fireEvent.click(screen.getByTestId('server-password-visibility'));
     expect(password.type).toBe('text');
+  });
+
+  it('offers an unchecked remember-password checkbox with a browser-storage note', () => {
+    renderRoutes(['/servers/new'], <Route path="/servers/new" element={<AddServerScreen />} />);
+    fireEvent.click(screen.getByText('Enter address by hand'));
+
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Remember the password on this computer',
+    });
+    expect(checkbox).not.toBeChecked();
+    expect(screen.getByText('Keeps the password in this browser.')).toBeTruthy();
+
+    fireEvent.click(checkbox);
+    expect(checkbox).toBeChecked();
+    expect(getSettingsSnapshot().rememberPasswords).toBe(true);
+
+    fireEvent.click(checkbox);
+    expect(checkbox).not.toBeChecked();
+    expect(getSettingsSnapshot().rememberPasswords).toBe(false);
   });
 
   it('requires cleartext consent for non-loopback http before testing', async () => {

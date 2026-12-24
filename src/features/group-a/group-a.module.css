@@ -462,3 +462,41 @@
   color: var(--color-text-1);
   text-align: left;
 }
+
+.rememberRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.rememberCheckbox {
+  flex-shrink: 0;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  margin: var(--space-1) 0 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.rememberText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap-tight);
+  min-width: 0;
+}
+
+.rememberLabel {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-1);
+  cursor: pointer;
+}
+
+.rememberNote {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-secondary);
+  line-height: var(--line-height-secondary);
+  color: var(--color-text-2);
+}
