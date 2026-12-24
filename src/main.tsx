@@ -4,6 +4,7 @@ import '@fontsource/geist/400.css';
 import '@fontsource/geist/500.css';
 import '@fontsource/geist/600.css';
 import '@fontsource/geist-mono/400.css';
+import '@xterm/xterm/css/xterm.css';
 import './shared/tokens.css';
 import { App } from './app/App';
 

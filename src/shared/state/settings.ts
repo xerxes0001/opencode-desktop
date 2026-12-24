@@ -1,10 +1,11 @@
 import { createStore } from './createStore';
 import { STORAGE_KEYS, storage } from './storage';
 import type { ModelRef } from '../api/types';
+import { DEFAULT_THEME, isThemeId, type ThemeId } from './themes';
 
 export type ColorMode = 'auto' | 'light' | 'dark';
 export type TextSize = 'default' | 'large';
-export type ThemeId = 'graphite';
+export type { ThemeId };
 
 export interface NotificationSettings {
   finished: boolean;
@@ -42,7 +43,7 @@ const DEFAULT_NOTIFICATIONS: NotificationSettings = {
 
 const DEFAULT_SETTINGS: SettingsState = {
   mode: 'auto',
-  theme: 'graphite',
+  theme: DEFAULT_THEME,
   textSize: 'default',
   reduceMotion: false,
   defaultModel: null,
@@ -68,7 +69,7 @@ function loadSettings(): SettingsState {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS, notifications: { ...DEFAULT_NOTIFICATIONS } };
   return {
     mode: raw.mode === 'light' || raw.mode === 'dark' || raw.mode === 'auto' ? raw.mode : 'auto',
-    theme: 'graphite',
+    theme: isThemeId(raw.theme) ? raw.theme : DEFAULT_THEME,
     textSize: raw.textSize === 'large' ? 'large' : 'default',
     reduceMotion: Boolean(raw.reduceMotion),
     defaultModel: sanitizeModelRef(raw.defaultModel),
@@ -145,6 +146,11 @@ export function setMode(mode: ColorMode): void {
   updateSettings({ mode });
 }
 
+export function setTheme(theme: ThemeId): void {
+  if (!isThemeId(theme)) return;
+  updateSettings({ theme });
+}
+
 export function setTextSize(textSize: TextSize): void {
   updateSettings({ textSize });
 }
@@ -181,6 +187,7 @@ export function useSettings(): SettingsState & {
   resolvedMode: 'light' | 'dark';
   updateSettings: typeof updateSettings;
   setMode: typeof setMode;
+  setTheme: typeof setTheme;
   setTextSize: typeof setTextSize;
   setReduceMotion: typeof setReduceMotion;
   setDefaultModel: typeof setDefaultModel;
@@ -199,6 +206,7 @@ export function useSettings(): SettingsState & {
     resolvedMode,
     updateSettings,
     setMode,
+    setTheme,
     setTextSize,
     setReduceMotion,
     setDefaultModel,

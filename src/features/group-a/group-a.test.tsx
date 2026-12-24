@@ -238,6 +238,30 @@ describe('session list keyboard navigation', () => {
     fireEvent.keyDown(rows[0], { key: '/' });
     await waitFor(() => expect(search).toHaveFocus());
   });
+
+  it('opens Terminal from the Home header', async () => {
+    addProfile({
+      name: 'Keyboard Box',
+      url: 'https://example.test:4321',
+      username: 'opencode',
+      password: 'test-password',
+      activate: true,
+    });
+    vi.spyOn(api, 'listSessions').mockResolvedValue({ data: [] });
+    vi.spyOn(api, 'getActiveSessions').mockResolvedValue({});
+    vi.spyOn(api, 'listPermissions').mockResolvedValue([]);
+    vi.spyOn(api, 'listForms').mockResolvedValue([]);
+
+    renderRoutes(['/home'], (
+      <>
+        <Route path="/home" element={<HomeScreen />} />
+        <Route path="/terminal" element={<LocationProbe label="at" />} />
+      </>
+    ));
+    expect(screen.getByTestId('home-terminal')).toHaveAttribute('aria-label', 'Terminal');
+    fireEvent.click(screen.getByTestId('home-terminal'));
+    expect(await screen.findByText('at:/terminal')).toBeTruthy();
+  });
 });
 
 describe('WelcomeScreen', () => {

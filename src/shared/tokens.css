@@ -3,6 +3,7 @@
  * Raw colours, fonts, spacing, radii, shadows and motion values live ONLY in this file.
  * Feature and shared component CSS must reference these custom properties.
  * Reference roles: Graphite theme, dark and light.
+ * Additional packs define base theme values; semantic roles are derived below.
  */
 
 :root {
@@ -191,6 +192,7 @@
 /* Graphite — Dark (default) */
 :root,
 [data-theme='graphite'][data-mode='dark'],
+[data-theme-preview='graphite'][data-mode-preview='dark'],
 [data-mode='dark'] {
   --color-ground: #1F1E1C;
   --color-surface-1: #252420;
@@ -231,6 +233,7 @@
 
 /* Graphite — Light */
 [data-theme='graphite'][data-mode='light'],
+[data-theme-preview='graphite'][data-mode-preview='light'],
 [data-mode='light'] {
   --color-ground: #F3F1EC;
   --color-surface-1: #F8F7F4;
@@ -268,6 +271,1009 @@
   --color-shadow-soft: rgba(0, 0, 0, 0.10);
   --shadow-popover: 0 4px 12px -4px var(--color-elevation-shadow), 0 1px 2px rgba(0, 0, 0, 0.10);
   --shadow-dialog: 0 6px 16px -6px var(--color-elevation-shadow), 0 2px 6px rgba(0, 0, 0, 0.10);
+}
+
+/* Theme packs — base palettes per theme and colour mode. Derived roles below. */
+[data-theme='catppuccin'][data-mode='dark'],
+[data-theme-preview='catppuccin'][data-mode-preview='dark'] {
+  --theme-ground: #1E1E2E;
+  --theme-ink: #CDD6F4;
+  --theme-accent: #89B4FA;
+  --theme-on-accent: #11111B;
+  --theme-partner: #CBA6F7;
+  --theme-on-partner: #11111B;
+  --theme-success: #A6E3A1;
+  --theme-attention: #F9E2AF;
+  --theme-attention-fill: #F9E2AF;
+  --theme-on-attention-fill: #11111B;
+  --theme-code-string: #F38BA8;
+}
+
+[data-theme='catppuccin'][data-mode='light'],
+[data-theme-preview='catppuccin'][data-mode-preview='light'] {
+  --theme-ground: #EFF1F5;
+  --theme-ink: #4C4F69;
+  --theme-accent: #1E66F5;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #8839EF;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #2E7D32;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #DF8E1D;
+  --theme-on-attention-fill: #11111B;
+  --theme-code-string: #D20F39;
+}
+
+[data-theme='gruvbox'][data-mode='dark'],
+[data-theme-preview='gruvbox'][data-mode-preview='dark'] {
+  --theme-ground: #1D2021;
+  --theme-ink: #EBDBB2;
+  --theme-accent: #FABD2F;
+  --theme-on-accent: #1D2021;
+  --theme-partner: #83A598;
+  --theme-on-partner: #1D2021;
+  --theme-success: #B8BB26;
+  --theme-attention: #FABD2F;
+  --theme-attention-fill: #FABD2F;
+  --theme-on-attention-fill: #1D2021;
+  --theme-code-string: #FB4934;
+}
+
+[data-theme='gruvbox'][data-mode='light'],
+[data-theme-preview='gruvbox'][data-mode-preview='light'] {
+  --theme-ground: #FBF1C7;
+  --theme-ink: #3C3836;
+  --theme-accent: #AF3A03;
+  --theme-on-accent: #FBF1C7;
+  --theme-partner: #076678;
+  --theme-on-partner: #FBF1C7;
+  --theme-success: #79740E;
+  --theme-attention: #7A4F00;
+  --theme-attention-fill: #D79921;
+  --theme-on-attention-fill: #282828;
+  --theme-code-string: #9D0006;
+}
+
+[data-theme='solarized'][data-mode='dark'],
+[data-theme-preview='solarized'][data-mode-preview='dark'] {
+  --theme-ground: #002B36;
+  --theme-ink: #D6DFDD;
+  --theme-accent: #2E96DD;
+  --theme-on-accent: #001F27;
+  --theme-partner: #2AA198;
+  --theme-on-partner: #002B36;
+  --theme-success: #859900;
+  --theme-attention: #B58900;
+  --theme-attention-fill: #B58900;
+  --theme-on-attention-fill: #002B36;
+  --theme-code-string: #DC322F;
+}
+
+[data-theme='solarized'][data-mode='light'],
+[data-theme-preview='solarized'][data-mode-preview='light'] {
+  --theme-ground: #FDF6E3;
+  --theme-ink: #073642;
+  --theme-accent: #16689A;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #0B6F69;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #5F7A00;
+  --theme-attention: #8A6400;
+  --theme-attention-fill: #B58900;
+  --theme-on-attention-fill: #002B36;
+  --theme-code-string: #B3261E;
+}
+
+[data-theme='dracula'][data-mode='dark'],
+[data-theme-preview='dracula'][data-mode-preview='dark'] {
+  --theme-ground: #282A36;
+  --theme-ink: #F8F8F2;
+  --theme-accent: #BD93F9;
+  --theme-on-accent: #1E1F29;
+  --theme-partner: #FF79C6;
+  --theme-on-partner: #1E1F29;
+  --theme-success: #50FA7B;
+  --theme-attention: #F1FA8C;
+  --theme-attention-fill: #F1FA8C;
+  --theme-on-attention-fill: #1E1F29;
+  --theme-code-string: #FF9580;
+}
+
+[data-theme='dracula'][data-mode='light'],
+[data-theme-preview='dracula'][data-mode-preview='light'] {
+  --theme-ground: #F5F2FA;
+  --theme-ink: #282A36;
+  --theme-accent: #6B3FA0;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #B02A87;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #1E7A3C;
+  --theme-attention: #7A5C00;
+  --theme-attention-fill: #F1FA8C;
+  --theme-on-attention-fill: #282A36;
+  --theme-code-string: #B3261E;
+}
+
+[data-theme='nord'][data-mode='dark'],
+[data-theme-preview='nord'][data-mode-preview='dark'] {
+  --theme-ground: #2E3440;
+  --theme-ink: #ECEFF4;
+  --theme-accent: #88C0D0;
+  --theme-on-accent: #2E3440;
+  --theme-partner: #81A1C1;
+  --theme-on-partner: #2E3440;
+  --theme-success: #A3BE8C;
+  --theme-attention: #EBCB8B;
+  --theme-attention-fill: #EBCB8B;
+  --theme-on-attention-fill: #2E3440;
+  --theme-code-string: #BF616A;
+}
+
+[data-theme='nord'][data-mode='light'],
+[data-theme-preview='nord'][data-mode-preview='light'] {
+  --theme-ground: #ECEFF4;
+  --theme-ink: #2E3440;
+  --theme-accent: #2E6F8E;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #4A6A92;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #4C7A4A;
+  --theme-attention: #7A5C00;
+  --theme-attention-fill: #EBCB8B;
+  --theme-on-attention-fill: #2E3440;
+  --theme-code-string: #B5484F;
+}
+
+[data-theme='tokyo-night'][data-mode='dark'],
+[data-theme-preview='tokyo-night'][data-mode-preview='dark'] {
+  --theme-ground: #1A1B26;
+  --theme-ink: #C0CAF5;
+  --theme-accent: #7AA2F7;
+  --theme-on-accent: #16161E;
+  --theme-partner: #BB9AF7;
+  --theme-on-partner: #16161E;
+  --theme-success: #9ECE6A;
+  --theme-attention: #E0AF68;
+  --theme-attention-fill: #E0AF68;
+  --theme-on-attention-fill: #16161E;
+  --theme-code-string: #F7768E;
+}
+
+[data-theme='tokyo-night'][data-mode='light'],
+[data-theme-preview='tokyo-night'][data-mode-preview='light'] {
+  --theme-ground: #E1E2E7;
+  --theme-ink: #343B58;
+  --theme-accent: #2E63C4;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #7A3FBF;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #3F7A2C;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #E0AF68;
+  --theme-on-attention-fill: #16161E;
+  --theme-code-string: #B3334B;
+}
+
+[data-theme='one-dark'][data-mode='dark'],
+[data-theme-preview='one-dark'][data-mode-preview='dark'] {
+  --theme-ground: #282C34;
+  --theme-ink: #ABB2BF;
+  --theme-accent: #61AFEF;
+  --theme-on-accent: #1E2227;
+  --theme-partner: #C678DD;
+  --theme-on-partner: #1E2227;
+  --theme-success: #98C379;
+  --theme-attention: #E5C07B;
+  --theme-attention-fill: #E5C07B;
+  --theme-on-attention-fill: #1E2227;
+  --theme-code-string: #E06C75;
+}
+
+[data-theme='one-dark'][data-mode='light'],
+[data-theme-preview='one-dark'][data-mode-preview='light'] {
+  --theme-ground: #FAFAFA;
+  --theme-ink: #383A42;
+  --theme-accent: #2F64C8;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #8A3FA6;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #4C7A3A;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #E5C07B;
+  --theme-on-attention-fill: #282C34;
+  --theme-code-string: #B5353F;
+}
+
+[data-theme='monokai'][data-mode='dark'],
+[data-theme-preview='monokai'][data-mode-preview='dark'] {
+  --theme-ground: #272822;
+  --theme-ink: #F8F8F2;
+  --theme-accent: #A6E22E;
+  --theme-on-accent: #272822;
+  --theme-partner: #66D9EF;
+  --theme-on-partner: #272822;
+  --theme-success: #A6E22E;
+  --theme-attention: #E6DB74;
+  --theme-attention-fill: #E6DB74;
+  --theme-on-attention-fill: #272822;
+  --theme-code-string: #F92672;
+}
+
+[data-theme='monokai'][data-mode='light'],
+[data-theme-preview='monokai'][data-mode-preview='light'] {
+  --theme-ground: #FAF8EF;
+  --theme-ink: #49483E;
+  --theme-accent: #3F6B00;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #2A6F85;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #3F6B00;
+  --theme-attention: #7A5C00;
+  --theme-attention-fill: #E6DB74;
+  --theme-on-attention-fill: #272822;
+  --theme-code-string: #B3264F;
+}
+
+[data-theme='rose-pine'][data-mode='dark'],
+[data-theme-preview='rose-pine'][data-mode-preview='dark'] {
+  --theme-ground: #191724;
+  --theme-ink: #E0DEF4;
+  --theme-accent: #EBBCBA;
+  --theme-on-accent: #191724;
+  --theme-partner: #C4A7E7;
+  --theme-on-partner: #191724;
+  --theme-success: #9CCFD8;
+  --theme-attention: #F6C177;
+  --theme-attention-fill: #F6C177;
+  --theme-on-attention-fill: #191724;
+  --theme-code-string: #EB6F92;
+}
+
+[data-theme='rose-pine'][data-mode='light'],
+[data-theme-preview='rose-pine'][data-mode-preview='light'] {
+  --theme-ground: #FAF4ED;
+  --theme-ink: #575279;
+  --theme-accent: #B15668;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #6F5890;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #2F6F7A;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #F6C177;
+  --theme-on-attention-fill: #191724;
+  --theme-code-string: #A93F5A;
+}
+
+[data-theme='everforest'][data-mode='dark'],
+[data-theme-preview='everforest'][data-mode-preview='dark'] {
+  --theme-ground: #2D353B;
+  --theme-ink: #D3C6AA;
+  --theme-accent: #A7C080;
+  --theme-on-accent: #1E2326;
+  --theme-partner: #83C092;
+  --theme-on-partner: #1E2326;
+  --theme-success: #A7C080;
+  --theme-attention: #DBBC7F;
+  --theme-attention-fill: #DBBC7F;
+  --theme-on-attention-fill: #1E2326;
+  --theme-code-string: #E67E80;
+}
+
+[data-theme='everforest'][data-mode='light'],
+[data-theme-preview='everforest'][data-mode-preview='light'] {
+  --theme-ground: #F3EAD3;
+  --theme-ink: #5C6A72;
+  --theme-accent: #5E6F00;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #2F7A5C;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #4F6F2F;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #DBBC7F;
+  --theme-on-attention-fill: #2D353B;
+  --theme-code-string: #B34A3F;
+}
+
+[data-theme='kanagawa'][data-mode='dark'],
+[data-theme-preview='kanagawa'][data-mode-preview='dark'] {
+  --theme-ground: #1F1F28;
+  --theme-ink: #DCD7BA;
+  --theme-accent: #7E9CD8;
+  --theme-on-accent: #1F1F28;
+  --theme-partner: #957FB8;
+  --theme-on-partner: #1F1F28;
+  --theme-success: #98BB6C;
+  --theme-attention: #E6C384;
+  --theme-attention-fill: #E6C384;
+  --theme-on-attention-fill: #1F1F28;
+  --theme-code-string: #E46876;
+}
+
+[data-theme='kanagawa'][data-mode='light'],
+[data-theme-preview='kanagawa'][data-mode-preview='light'] {
+  --theme-ground: #F2ECBC;
+  --theme-ink: #54546D;
+  --theme-accent: #4D699B;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #624C83;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #6F894E;
+  --theme-attention: #7A5C00;
+  --theme-attention-fill: #C9A227;
+  --theme-on-attention-fill: #1F1F28;
+  --theme-code-string: #A8332E;
+}
+
+[data-theme='ayu'][data-mode='dark'],
+[data-theme-preview='ayu'][data-mode-preview='dark'] {
+  --theme-ground: #0B0E14;
+  --theme-ink: #BFBDB6;
+  --theme-accent: #FF9940;
+  --theme-on-accent: #0B0E14;
+  --theme-partner: #39BAE6;
+  --theme-on-partner: #0B0E14;
+  --theme-success: #AAD94C;
+  --theme-attention: #FFB454;
+  --theme-attention-fill: #FFB454;
+  --theme-on-attention-fill: #0B0E14;
+  --theme-code-string: #AAD94C;
+}
+
+[data-theme='ayu'][data-mode='light'],
+[data-theme-preview='ayu'][data-mode-preview='light'] {
+  --theme-ground: #FAFAFA;
+  --theme-ink: #5C6773;
+  --theme-accent: #B35A00;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #0F7490;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #4F7A00;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #FFB454;
+  --theme-on-attention-fill: #0B0E14;
+  --theme-code-string: #4F7A00;
+}
+
+[data-theme='night-owl'][data-mode='dark'],
+[data-theme-preview='night-owl'][data-mode-preview='dark'] {
+  --theme-ground: #011627;
+  --theme-ink: #D6DEEB;
+  --theme-accent: #82AAFF;
+  --theme-on-accent: #011627;
+  --theme-partner: #C792EA;
+  --theme-on-partner: #011627;
+  --theme-success: #ADDB67;
+  --theme-attention: #ECC48D;
+  --theme-attention-fill: #ECC48D;
+  --theme-on-attention-fill: #011627;
+  --theme-code-string: #F78C6C;
+}
+
+[data-theme='night-owl'][data-mode='light'],
+[data-theme-preview='night-owl'][data-mode-preview='light'] {
+  --theme-ground: #F6F7F9;
+  --theme-ink: #403F53;
+  --theme-accent: #1F6FB2;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #7A4FA3;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #3F7A3A;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #ECC48D;
+  --theme-on-attention-fill: #011627;
+  --theme-code-string: #B3473A;
+}
+
+[data-theme='github'][data-mode='dark'],
+[data-theme-preview='github'][data-mode-preview='dark'] {
+  --theme-ground: #0D1117;
+  --theme-ink: #E6EDF3;
+  --theme-accent: #58A6FF;
+  --theme-on-accent: #0D1117;
+  --theme-partner: #BC8CFF;
+  --theme-on-partner: #0D1117;
+  --theme-success: #3FB950;
+  --theme-attention: #D29922;
+  --theme-attention-fill: #D29922;
+  --theme-on-attention-fill: #0D1117;
+  --theme-code-string: #FF7B72;
+}
+
+[data-theme='github'][data-mode='light'],
+[data-theme-preview='github'][data-mode-preview='light'] {
+  --theme-ground: #FFFFFF;
+  --theme-ink: #1F2328;
+  --theme-accent: #0969DA;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #8250DF;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #1A7F37;
+  --theme-attention: #7A5A00;
+  --theme-attention-fill: #D29922;
+  --theme-on-attention-fill: #1F2328;
+  --theme-code-string: #CF222E;
+}
+
+[data-theme='palenight'][data-mode='dark'],
+[data-theme-preview='palenight'][data-mode-preview='dark'] {
+  --theme-ground: #292D3E;
+  --theme-ink: #A6ACCD;
+  --theme-accent: #82AAFF;
+  --theme-on-accent: #1B1E2B;
+  --theme-partner: #C792EA;
+  --theme-on-partner: #1B1E2B;
+  --theme-success: #C3E88D;
+  --theme-attention: #FFCB6B;
+  --theme-attention-fill: #FFCB6B;
+  --theme-on-attention-fill: #1B1E2B;
+  --theme-code-string: #F07178;
+}
+
+[data-theme='palenight'][data-mode='light'],
+[data-theme-preview='palenight'][data-mode-preview='light'] {
+  --theme-ground: #F5F5FA;
+  --theme-ink: #3A3F58;
+  --theme-accent: #3558B5;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #7A3FA6;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #4C7A3A;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #FFCB6B;
+  --theme-on-attention-fill: #1B1E2B;
+  --theme-code-string: #B33A45;
+}
+
+[data-theme='synthwave'][data-mode='dark'],
+[data-theme-preview='synthwave'][data-mode-preview='dark'] {
+  --theme-ground: #241B2F;
+  --theme-ink: #F4EEE4;
+  --theme-accent: #FF7EDB;
+  --theme-on-accent: #1A1223;
+  --theme-partner: #36F9F6;
+  --theme-on-partner: #1A1223;
+  --theme-success: #72F1B8;
+  --theme-attention: #FEDE5D;
+  --theme-attention-fill: #FEDE5D;
+  --theme-on-attention-fill: #1A1223;
+  --theme-code-string: #FE4450;
+}
+
+[data-theme='synthwave'][data-mode='light'],
+[data-theme-preview='synthwave'][data-mode-preview='light'] {
+  --theme-ground: #F7EFFA;
+  --theme-ink: #3A2A4A;
+  --theme-accent: #B0248A;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #0B6B6B;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #1F7A55;
+  --theme-attention: #7A5A00;
+  --theme-attention-fill: #FEDE5D;
+  --theme-on-attention-fill: #1A1223;
+  --theme-code-string: #B3264F;
+}
+
+[data-theme='cobalt'][data-mode='dark'],
+[data-theme-preview='cobalt'][data-mode-preview='dark'] {
+  --theme-ground: #193549;
+  --theme-ink: #E1EFFF;
+  --theme-accent: #FFC600;
+  --theme-on-accent: #193549;
+  --theme-partner: #4DA6FF;
+  --theme-on-partner: #193549;
+  --theme-success: #3AD900;
+  --theme-attention: #FFC600;
+  --theme-attention-fill: #FFC600;
+  --theme-on-attention-fill: #193549;
+  --theme-code-string: #FF9D00;
+}
+
+[data-theme='cobalt'][data-mode='light'],
+[data-theme-preview='cobalt'][data-mode-preview='light'] {
+  --theme-ground: #F4F8FB;
+  --theme-ink: #0F2A3F;
+  --theme-accent: #0069CC;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #0B6E99;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #2F7A1E;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #FFC600;
+  --theme-on-attention-fill: #193549;
+  --theme-code-string: #A84300;
+}
+
+[data-theme='midnight'][data-mode='dark'],
+[data-theme-preview='midnight'][data-mode-preview='dark'] {
+  --theme-ground: #0F172A;
+  --theme-ink: #E2E8F0;
+  --theme-accent: #60A5FA;
+  --theme-on-accent: #0F172A;
+  --theme-partner: #A78BFA;
+  --theme-on-partner: #0F172A;
+  --theme-success: #34D399;
+  --theme-attention: #FBBF24;
+  --theme-attention-fill: #FBBF24;
+  --theme-on-attention-fill: #0F172A;
+  --theme-code-string: #FB7185;
+}
+
+[data-theme='midnight'][data-mode='light'],
+[data-theme-preview='midnight'][data-mode-preview='light'] {
+  --theme-ground: #F8FAFC;
+  --theme-ink: #0F172A;
+  --theme-accent: #2563EB;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #7C3AED;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #047857;
+  --theme-attention: #8A5A00;
+  --theme-attention-fill: #FBBF24;
+  --theme-on-attention-fill: #0F172A;
+  --theme-code-string: #BE123C;
+}
+
+[data-theme='paper'][data-mode='dark'],
+[data-theme-preview='paper'][data-mode-preview='dark'] {
+  --theme-ground: #1B1A18;
+  --theme-ink: #EAE5DC;
+  --theme-accent: #E08A73;
+  --theme-on-accent: #201B17;
+  --theme-partner: #81A1C1;
+  --theme-on-partner: #201B17;
+  --theme-success: #8FBF8F;
+  --theme-attention: #E5C07B;
+  --theme-attention-fill: #E5C07B;
+  --theme-on-attention-fill: #201B17;
+  --theme-code-string: #E76F51;
+}
+
+[data-theme='paper'][data-mode='light'],
+[data-theme-preview='paper'][data-mode-preview='light'] {
+  --theme-ground: #F7F3EA;
+  --theme-ink: #2E2A24;
+  --theme-accent: #9C3D2E;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #3E5F8A;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #3F6B3F;
+  --theme-attention: #7A4F00;
+  --theme-attention-fill: #D9A441;
+  --theme-on-attention-fill: #2E2A24;
+  --theme-code-string: #A63A2B;
+}
+
+[data-theme='forest'][data-mode='dark'],
+[data-theme-preview='forest'][data-mode-preview='dark'] {
+  --theme-ground: #162118;
+  --theme-ink: #DCE7D5;
+  --theme-accent: #7BC96F;
+  --theme-on-accent: #102013;
+  --theme-partner: #E0B85A;
+  --theme-on-partner: #102013;
+  --theme-success: #7BC96F;
+  --theme-attention: #E0B85A;
+  --theme-attention-fill: #E0B85A;
+  --theme-on-attention-fill: #102013;
+  --theme-code-string: #E58B6B;
+}
+
+[data-theme='forest'][data-mode='light'],
+[data-theme-preview='forest'][data-mode-preview='light'] {
+  --theme-ground: #F2F6EE;
+  --theme-ink: #263328;
+  --theme-accent: #2E6B34;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #7A5A00;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #2E6B34;
+  --theme-attention: #6F4A00;
+  --theme-attention-fill: #D7A84B;
+  --theme-on-attention-fill: #102013;
+  --theme-code-string: #A94A32;
+}
+
+[data-theme='ocean'][data-mode='dark'],
+[data-theme-preview='ocean'][data-mode-preview='dark'] {
+  --theme-ground: #0B1F2A;
+  --theme-ink: #D8EFFA;
+  --theme-accent: #38BDF8;
+  --theme-on-accent: #08202B;
+  --theme-partner: #2DD4BF;
+  --theme-on-partner: #08202B;
+  --theme-success: #4ADE80;
+  --theme-attention: #FACC15;
+  --theme-attention-fill: #FACC15;
+  --theme-on-attention-fill: #08202B;
+  --theme-code-string: #FB7185;
+}
+
+[data-theme='ocean'][data-mode='light'],
+[data-theme-preview='ocean'][data-mode-preview='light'] {
+  --theme-ground: #EEF8FC;
+  --theme-ink: #103040;
+  --theme-accent: #0369A1;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #0F766E;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #15803D;
+  --theme-attention: #7A5A00;
+  --theme-attention-fill: #FACC15;
+  --theme-on-attention-fill: #103040;
+  --theme-code-string: #BE123C;
+}
+
+[data-theme='sunset'][data-mode='dark'],
+[data-theme-preview='sunset'][data-mode-preview='dark'] {
+  --theme-ground: #21151B;
+  --theme-ink: #F6E6DD;
+  --theme-accent: #FF8A65;
+  --theme-on-accent: #2A1710;
+  --theme-partner: #FFB74D;
+  --theme-on-partner: #2A1710;
+  --theme-success: #81C784;
+  --theme-attention: #FFB74D;
+  --theme-attention-fill: #FFB74D;
+  --theme-on-attention-fill: #2A1710;
+  --theme-code-string: #FF8A80;
+}
+
+[data-theme='sunset'][data-mode='light'],
+[data-theme-preview='sunset'][data-mode-preview='light'] {
+  --theme-ground: #FFF6EF;
+  --theme-ink: #3A2620;
+  --theme-accent: #C2410C;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #8A5A00;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #2E7D32;
+  --theme-attention: #8A4B00;
+  --theme-attention-fill: #FFB74D;
+  --theme-on-attention-fill: #2A1710;
+  --theme-code-string: #B3261E;
+}
+
+[data-theme='sakura'][data-mode='dark'],
+[data-theme-preview='sakura'][data-mode-preview='dark'] {
+  --theme-ground: #231A22;
+  --theme-ink: #F5E6EF;
+  --theme-accent: #FF8FB3;
+  --theme-on-accent: #2B1620;
+  --theme-partner: #C4A7E7;
+  --theme-on-partner: #2B1620;
+  --theme-success: #8FD6A7;
+  --theme-attention: #F5C26B;
+  --theme-attention-fill: #F5C26B;
+  --theme-on-attention-fill: #2B1620;
+  --theme-code-string: #FF7A9C;
+}
+
+[data-theme='sakura'][data-mode='light'],
+[data-theme-preview='sakura'][data-mode-preview='light'] {
+  --theme-ground: #FFF5F8;
+  --theme-ink: #3F2631;
+  --theme-accent: #B83263;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #6B4A9A;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #2E7D4F;
+  --theme-attention: #7A4A00;
+  --theme-attention-fill: #F5C26B;
+  --theme-on-attention-fill: #2B1620;
+  --theme-code-string: #B3264F;
+}
+
+[data-theme='lavender'][data-mode='dark'],
+[data-theme-preview='lavender'][data-mode-preview='dark'] {
+  --theme-ground: #1E1A2B;
+  --theme-ink: #EDE8FA;
+  --theme-accent: #B79CFF;
+  --theme-on-accent: #1B1426;
+  --theme-partner: #8BD3FF;
+  --theme-on-partner: #1B1426;
+  --theme-success: #8FD6A7;
+  --theme-attention: #F2C879;
+  --theme-attention-fill: #F2C879;
+  --theme-on-attention-fill: #1B1426;
+  --theme-code-string: #F08FA8;
+}
+
+[data-theme='lavender'][data-mode='light'],
+[data-theme-preview='lavender'][data-mode-preview='light'] {
+  --theme-ground: #F6F3FC;
+  --theme-ink: #2C2440;
+  --theme-accent: #6A45C2;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #1F6E8E;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #2E7D4F;
+  --theme-attention: #7A5A00;
+  --theme-attention-fill: #F2C879;
+  --theme-on-attention-fill: #1B1426;
+  --theme-code-string: #A93A5A;
+}
+
+[data-theme='mint'][data-mode='dark'],
+[data-theme-preview='mint'][data-mode-preview='dark'] {
+  --theme-ground: #12201D;
+  --theme-ink: #E2F5EE;
+  --theme-accent: #5EEAD4;
+  --theme-on-accent: #08201C;
+  --theme-partner: #7DD3FC;
+  --theme-on-partner: #08201C;
+  --theme-success: #86EFAC;
+  --theme-attention: #FDE68A;
+  --theme-attention-fill: #FDE68A;
+  --theme-on-attention-fill: #08201C;
+  --theme-code-string: #FDA4AF;
+}
+
+[data-theme='mint'][data-mode='light'],
+[data-theme-preview='mint'][data-mode-preview='light'] {
+  --theme-ground: #F0FBF7;
+  --theme-ink: #18332B;
+  --theme-accent: #0F6E63;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #0B5F8A;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #15803D;
+  --theme-attention: #7A5A00;
+  --theme-attention-fill: #FDE68A;
+  --theme-on-attention-fill: #18332B;
+  --theme-code-string: #BE123C;
+}
+
+[data-theme='coffee'][data-mode='dark'],
+[data-theme-preview='coffee'][data-mode-preview='dark'] {
+  --theme-ground: #241C17;
+  --theme-ink: #EFE4D7;
+  --theme-accent: #D4A373;
+  --theme-on-accent: #201711;
+  --theme-partner: #C98B6B;
+  --theme-on-partner: #201711;
+  --theme-success: #A3B18A;
+  --theme-attention: #E9C46A;
+  --theme-attention-fill: #E9C46A;
+  --theme-on-attention-fill: #201711;
+  --theme-code-string: #E07A5F;
+}
+
+[data-theme='coffee'][data-mode='light'],
+[data-theme-preview='coffee'][data-mode-preview='light'] {
+  --theme-ground: #FBF5EE;
+  --theme-ink: #3B2D24;
+  --theme-accent: #8A4B20;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #6F4E37;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #4E6B3B;
+  --theme-attention: #6F4A00;
+  --theme-attention-fill: #E9C46A;
+  --theme-on-attention-fill: #201711;
+  --theme-code-string: #A33B24;
+}
+
+[data-theme='slate'][data-mode='dark'],
+[data-theme-preview='slate'][data-mode-preview='dark'] {
+  --theme-ground: #171B22;
+  --theme-ink: #E2E8F0;
+  --theme-accent: #8FB3D9;
+  --theme-on-accent: #121820;
+  --theme-partner: #B8A1D9;
+  --theme-on-partner: #121820;
+  --theme-success: #8FBF9F;
+  --theme-attention: #E5C07B;
+  --theme-attention-fill: #E5C07B;
+  --theme-on-attention-fill: #121820;
+  --theme-code-string: #E08A8A;
+}
+
+[data-theme='slate'][data-mode='light'],
+[data-theme-preview='slate'][data-mode-preview='light'] {
+  --theme-ground: #F1F4F8;
+  --theme-ink: #1F2937;
+  --theme-accent: #2E5E91;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #5F4A8C;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #2F6B4B;
+  --theme-attention: #7A5A00;
+  --theme-attention-fill: #D9B36C;
+  --theme-on-attention-fill: #121820;
+  --theme-code-string: #A83838;
+}
+
+[data-theme='amber'][data-mode='dark'],
+[data-theme-preview='amber'][data-mode-preview='dark'] {
+  --theme-ground: #211A0E;
+  --theme-ink: #F3E6C8;
+  --theme-accent: #F5B041;
+  --theme-on-accent: #221607;
+  --theme-partner: #E67E22;
+  --theme-on-partner: #221607;
+  --theme-success: #A9C46C;
+  --theme-attention: #F5B041;
+  --theme-attention-fill: #F5B041;
+  --theme-on-attention-fill: #221607;
+  --theme-code-string: #F28B82;
+}
+
+[data-theme='amber'][data-mode='light'],
+[data-theme-preview='amber'][data-mode-preview='light'] {
+  --theme-ground: #FFF8E7;
+  --theme-ink: #3A2B12;
+  --theme-accent: #8A3B00;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #7A5A00;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #4F6B2A;
+  --theme-attention: #6F4A00;
+  --theme-attention-fill: #F5B041;
+  --theme-on-attention-fill: #221607;
+  --theme-code-string: #A83838;
+}
+
+[data-theme='high-contrast'][data-mode='dark'],
+[data-theme-preview='high-contrast'][data-mode-preview='dark'] {
+  --theme-ground: #000000;
+  --theme-ink: #FFFFFF;
+  --theme-accent: #FFD400;
+  --theme-on-accent: #000000;
+  --theme-partner: #00E5FF;
+  --theme-on-partner: #000000;
+  --theme-success: #00FF7F;
+  --theme-attention: #FFB000;
+  --theme-attention-fill: #FFB000;
+  --theme-on-attention-fill: #000000;
+  --theme-code-string: #FF6B6B;
+}
+
+[data-theme='high-contrast'][data-mode='light'],
+[data-theme-preview='high-contrast'][data-mode-preview='light'] {
+  --theme-ground: #FFFFFF;
+  --theme-ink: #000000;
+  --theme-accent: #0033CC;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #6A1B9A;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #006400;
+  --theme-attention: #8A4B00;
+  --theme-attention-fill: #FFD400;
+  --theme-on-attention-fill: #000000;
+  --theme-code-string: #B00020;
+}
+
+[data-theme='dynamic'][data-mode='dark'],
+[data-theme-preview='dynamic'][data-mode-preview='dark'] {
+  --theme-ground: #101820;
+  --theme-ink: #F1F5F9;
+  --theme-accent: #4F9CF9;
+  --theme-on-accent: #0B1724;
+  --theme-partner: #A78BFA;
+  --theme-on-partner: #0B1724;
+  --theme-success: #34D399;
+  --theme-attention: #FBBF24;
+  --theme-attention-fill: #FBBF24;
+  --theme-on-attention-fill: #0B1724;
+  --theme-code-string: #FB7185;
+}
+
+[data-theme='dynamic'][data-mode='light'],
+[data-theme-preview='dynamic'][data-mode-preview='light'] {
+  --theme-ground: #F5F8FC;
+  --theme-ink: #172033;
+  --theme-accent: #2563EB;
+  --theme-on-accent: #FFFFFF;
+  --theme-partner: #7C3AED;
+  --theme-on-partner: #FFFFFF;
+  --theme-success: #047857;
+  --theme-attention: #7A5A00;
+  --theme-attention-fill: #FBBF24;
+  --theme-on-attention-fill: #0B1724;
+  --theme-code-string: #BE123C;
+}
+
+/* Derived semantic roles for non-Graphite theme packs — dark */
+[data-theme]:not([data-theme='graphite'])[data-mode='dark'],
+[data-theme-preview]:not([data-theme-preview='graphite'])[data-mode-preview='dark'] {
+  --color-ground: var(--theme-ground);
+  --color-surface-1: color-mix(in srgb, var(--theme-ground) 95%, var(--theme-ink));
+  --color-surface-2: color-mix(in srgb, var(--theme-ground) 90%, var(--theme-ink));
+  --color-surface-3: color-mix(in srgb, var(--theme-ground) 80%, var(--theme-ink));
+  --color-hairline: color-mix(in srgb, var(--theme-ink) 12%, transparent);
+  --color-hairline-strong: color-mix(in srgb, var(--theme-ink) 21%, transparent);
+  --color-text-1: var(--theme-ink);
+  --color-text-2: color-mix(in srgb, var(--theme-ink) 74%, var(--theme-ground));
+  --color-text-3: color-mix(in srgb, var(--theme-ink) 66%, var(--theme-ground));
+  --color-accent: var(--theme-accent);
+  --color-on-accent: var(--theme-on-accent);
+  --color-partner: var(--theme-partner);
+  --color-on-partner: var(--theme-on-partner);
+  --color-attention: var(--theme-attention);
+  --color-attention-fill: var(--theme-attention-fill);
+  --color-on-attention-fill: var(--theme-on-attention-fill);
+  --color-attention-surface: color-mix(in srgb, var(--theme-attention-fill) 11%, transparent);
+  --color-attention-line: color-mix(in srgb, var(--theme-attention-fill) 32%, transparent);
+  --color-success: var(--theme-success);
+  --color-scrim: rgba(0, 0, 0, 0.58);
+  --color-code-keyword: var(--theme-accent);
+  --color-code-string: var(--theme-code-string);
+  --color-code-type: var(--theme-partner);
+  --color-elevation-shadow: rgba(0, 0, 0, 0.30);
+  --color-accent-surface: color-mix(in srgb, var(--theme-accent) 16%, transparent);
+  --color-partner-surface: color-mix(in srgb, var(--theme-partner) 16%, transparent);
+  --color-success-surface: color-mix(in srgb, var(--theme-success) 14%, transparent);
+  --color-hover: color-mix(in srgb, var(--theme-ink) 10%, transparent);
+  --color-pressed: color-mix(in srgb, var(--theme-ink) 8%, transparent);
+  --color-selected: color-mix(in srgb, var(--theme-accent) 16%, transparent);
+  --color-removed-surface: color-mix(in srgb, var(--theme-ground) 80%, var(--theme-ink));
+  --color-scrollbar: color-mix(in srgb, var(--theme-ink) 20%, transparent);
+  --color-shadow-soft: rgba(0, 0, 0, 0.18);
+}
+
+/* Derived semantic roles for non-Graphite theme packs — light */
+[data-theme]:not([data-theme='graphite'])[data-mode='light'],
+[data-theme-preview]:not([data-theme-preview='graphite'])[data-mode-preview='light'] {
+  --color-ground: var(--theme-ground);
+  --color-surface-1: color-mix(in srgb, var(--theme-ground) 58%, #FFFFFF);
+  --color-surface-2: color-mix(in srgb, var(--theme-ground) 22%, #FFFFFF);
+  --color-surface-3: color-mix(in srgb, var(--theme-ground) 86%, var(--theme-ink));
+  --color-hairline: color-mix(in srgb, var(--theme-ink) 12%, transparent);
+  --color-hairline-strong: color-mix(in srgb, var(--theme-ink) 22%, transparent);
+  --color-text-1: var(--theme-ink);
+  --color-text-2: color-mix(in srgb, var(--theme-ink) 82%, var(--theme-ground));
+  --color-text-3: color-mix(in srgb, var(--theme-ink) 72%, var(--theme-ground));
+  --color-accent: var(--theme-accent);
+  --color-on-accent: var(--theme-on-accent);
+  --color-partner: var(--theme-partner);
+  --color-on-partner: var(--theme-on-partner);
+  --color-attention: var(--theme-attention);
+  --color-attention-fill: var(--theme-attention-fill);
+  --color-on-attention-fill: var(--theme-on-attention-fill);
+  --color-attention-surface: color-mix(in srgb, var(--theme-attention-fill) 16%, transparent);
+  --color-attention-line: color-mix(in srgb, var(--theme-attention) 34%, transparent);
+  --color-success: var(--theme-success);
+  --color-scrim: rgba(0, 0, 0, 0.58);
+  --color-code-keyword: var(--theme-accent);
+  --color-code-string: var(--theme-code-string);
+  --color-code-type: var(--theme-partner);
+  --color-elevation-shadow: rgba(0, 0, 0, 0.30);
+  --color-accent-surface: color-mix(in srgb, var(--theme-accent) 12%, transparent);
+  --color-partner-surface: color-mix(in srgb, var(--theme-partner) 14%, transparent);
+  --color-success-surface: color-mix(in srgb, var(--theme-success) 14%, transparent);
+  --color-hover: color-mix(in srgb, var(--theme-ink) 10%, transparent);
+  --color-pressed: color-mix(in srgb, var(--theme-ink) 8%, transparent);
+  --color-selected: color-mix(in srgb, var(--theme-accent) 12%, transparent);
+  --color-removed-surface: color-mix(in srgb, var(--theme-ground) 86%, var(--theme-ink));
+  --color-scrollbar: color-mix(in srgb, var(--theme-ink) 20%, transparent);
+  --color-shadow-soft: rgba(0, 0, 0, 0.10);
+}
+
+/* Terminal ANSI palette derived from the active semantic tokens. */
+:root {
+  --color-terminal-bg: var(--color-ground);
+  --color-terminal-fg: var(--color-text-1);
+  --color-terminal-cursor: var(--color-accent);
+  --color-terminal-cursor-accent: var(--color-ground);
+  --color-terminal-selection: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  --color-terminal-selection-inactive: color-mix(in srgb, var(--color-text-1) 16%, transparent);
+  --color-terminal-black: color-mix(in srgb, var(--color-text-3) 65%, var(--color-ground));
+  --color-terminal-red: var(--color-code-string);
+  --color-terminal-green: var(--color-success);
+  --color-terminal-yellow: var(--color-attention-fill);
+  --color-terminal-blue: var(--color-accent);
+  --color-terminal-magenta: var(--color-partner);
+  --color-terminal-cyan: color-mix(in srgb, var(--color-partner) 55%, var(--color-success));
+  --color-terminal-white: var(--color-text-1);
+  --color-terminal-bright-black: var(--color-text-3);
+  --color-terminal-bright-red: color-mix(in srgb, var(--color-code-string) 72%, var(--color-text-1));
+  --color-terminal-bright-green: color-mix(in srgb, var(--color-success) 72%, var(--color-text-1));
+  --color-terminal-bright-yellow: color-mix(in srgb, var(--color-attention-fill) 72%, var(--color-text-1));
+  --color-terminal-bright-blue: color-mix(in srgb, var(--color-accent) 72%, var(--color-text-1));
+  --color-terminal-bright-magenta: color-mix(in srgb, var(--color-partner) 72%, var(--color-text-1));
+  --color-terminal-bright-cyan: color-mix(in srgb, var(--color-terminal-cyan) 72%, var(--color-text-1));
+  --color-terminal-bright-white: #FFFFFF;
 }
 
 [data-text-size='large'] {

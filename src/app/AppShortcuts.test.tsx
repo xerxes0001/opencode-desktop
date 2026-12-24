@@ -229,4 +229,31 @@ describe('global shortcuts', () => {
     fireEvent.keyDown(screen.getByRole('menuitem', { name: 'First item' }), { key: 'Escape' });
     expect(screen.queryByTestId('test-menu')).not.toBeInTheDocument();
   });
+
+  it('does not blur the xterm helper textarea on Escape', () => {
+    render(
+      <MemoryRouter>
+        <div className="xterm">
+          <textarea data-testid="xterm-helper-textarea" aria-label="Terminal input" />
+        </div>
+        <AppShortcuts />
+      </MemoryRouter>,
+    );
+    const textarea = screen.getByTestId('xterm-helper-textarea');
+    textarea.focus();
+    expect(textarea).toHaveFocus();
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    textarea.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(textarea).toHaveFocus();
+    const jump = new KeyboardEvent('keydown', {
+      key: 'k',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    textarea.dispatchEvent(jump);
+    expect(jump.defaultPrevented).toBe(false);
+    expect(screen.queryByTestId('jump-session-dialog')).not.toBeInTheDocument();
+  });
 });

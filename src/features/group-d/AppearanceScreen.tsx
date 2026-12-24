@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useSettings, type ColorMode } from '../../shared/state/settings';
+import { ALL_THEMES, MAIN_THEMES, type ThemeId } from '../../shared/state/themes';
 import { Button, Icon, Mark, Screen, SectionLabel, Sheet, Switch, TopBar, type IconName } from '../../shared/ui';
 import { cn } from '../../shared/utils/cn';
 import { slugify } from './helpers';
@@ -21,55 +22,37 @@ const MODE_OPTIONS: Array<{ value: ColorMode; label: string; icon: IconName }> =
   { value: 'dark', label: 'Dark', icon: 'moon' },
 ];
 
-/** Theme packs shown on the Colours tab (only Graphite is selectable in this build). */
-const MAIN_THEMES = ['Graphite', 'Nord', 'Catppuccin', 'Dracula', 'Tokyo Night', 'Gruvbox', 'Rose Pine', 'Solarized'];
-
-/** All theme names listed by "See all themes" (spec order; only Graphite enabled). */
-const ALL_THEMES = [
-  'Graphite',
-  'Catppuccin',
-  'Gruvbox',
-  'Solarized',
-  'Dracula',
-  'Nord',
-  'Tokyo Night',
-  'One Dark',
-  'Monokai',
-  'Rose Pine',
-  'Everforest',
-  'Kanagawa',
-  'Ayu',
-  'Night Owl',
-  'GitHub',
-  'Palenight',
-  'Synthwave',
-  'Cobalt',
-  'Midnight',
-  'Paper',
-  'Forest',
-  'Ocean',
-  'Sunset',
-  'Sakura',
-  'Lavender',
-  'Mint',
-  'Coffee',
-  'Slate',
-  'Amber',
-  'High Contrast',
-  'Dynamic',
-];
-
 const DEFERRED_STYLES = ['Glass', 'Paper', 'Brutal', 'Signal', 'Soft'];
 
-function Swatch({ neutral = false }: { neutral?: boolean }) {
+function Swatch({ theme, mode }: { theme: ThemeId; mode: 'light' | 'dark' }) {
   return (
-    <span className={styles.swatch} aria-hidden="true">
+    <span
+      className={styles.swatch}
+      data-theme-preview={theme}
+      data-mode-preview={mode}
+      aria-hidden="true"
+    >
       <span className={styles.swatchBarWide} />
       <span className={styles.swatchBarNarrow} />
       <span className={styles.swatchDots}>
-        <span className={neutral ? styles.swatchDotNeutral : styles.swatchDotAccent} />
-        <span className={neutral ? styles.swatchDotNeutral : styles.swatchDotPartner} />
+        <span className={styles.swatchDotAccent} />
+        <span className={styles.swatchDotPartner} />
       </span>
+    </span>
+  );
+}
+
+function ThemeDots({ theme, mode }: { theme: ThemeId; mode: 'light' | 'dark' }) {
+  return (
+    <span
+      className={styles.themeDots}
+      data-theme-preview={theme}
+      data-mode-preview={mode}
+      aria-hidden="true"
+    >
+      <span className={styles.themeDotSurface} />
+      <span className={styles.themeDotAccent} />
+      <span className={styles.themeDotPartner} />
     </span>
   );
 }
@@ -199,30 +182,21 @@ export function AppearanceScreen() {
             <div className={styles.sectionStack}>
               <SectionLabel>Theme</SectionLabel>
               <div className={styles.themeGrid}>
-                {MAIN_THEMES.map((name) => {
-                  const isGraphite = name === 'Graphite';
+                {MAIN_THEMES.map((pack) => {
+                  const selected = settings.theme === pack.id;
                   return (
                     <button
-                      key={name}
+                      key={pack.id}
                       type="button"
-                      className={cn(
-                        styles.themeCard,
-                        isGraphite && styles.themeCardSelected,
-                        !isGraphite && styles.themeCardDisabled,
-                      )}
-                      aria-pressed={isGraphite}
-                      aria-disabled={!isGraphite || undefined}
-                      disabled={!isGraphite}
-                      data-testid={`theme-card-${slugify(name)}`}
+                      className={cn(styles.themeCard, selected && styles.themeCardSelected)}
+                      aria-pressed={selected}
+                      onClick={() => settings.setTheme(pack.id)}
+                      data-testid={`theme-card-${pack.id}`}
                     >
-                      <Swatch neutral={!isGraphite} />
+                      <Swatch theme={pack.id} mode={settings.resolvedMode} />
                       <span className={styles.choiceTitleRow}>
-                        <span className={styles.themeName}>{name}</span>
-                        {isGraphite ? (
-                          <Icon name="check" size="sm" className={styles.checkIcon} />
-                        ) : (
-                          <span className={styles.themeCaption}>Not in this build</span>
-                        )}
+                        <span className={styles.themeName}>{pack.label}</span>
+                        {selected && <Icon name="check" size="sm" className={styles.checkIcon} />}
                       </span>
                     </button>
                   );
@@ -235,7 +209,7 @@ export function AppearanceScreen() {
                 onClick={() => setThemesOpen(true)}
                 data-testid="appearance-see-all-themes"
               >
-                See all themes
+                See all {ALL_THEMES.length} themes
               </Button>
             </div>
           </div>
@@ -331,32 +305,33 @@ export function AppearanceScreen() {
       >
         <div className={styles.pickerStack}>
           <p className="text-secondary">
-            This build includes Graphite light and dark. Other theme packs are deferred.
+            Choose from {ALL_THEMES.length} theme packs. Each includes dark and light palettes and
+            applies immediately.
           </p>
-          <div className={styles.stackGap4}>
-            {ALL_THEMES.map((name) => {
-              const enabled = name === 'Graphite';
+          <div className={styles.stackGap2}>
+            {ALL_THEMES.map((pack) => {
+              const selected = settings.theme === pack.id;
               return (
                 <button
-                  key={name}
+                  key={pack.id}
                   type="button"
-                  className={cn(styles.themeCard, !enabled && styles.themeCardDisabled)}
-                  aria-pressed={enabled}
-                  aria-disabled={!enabled || undefined}
-                  disabled={!enabled}
-                  data-testid={`appearance-theme-row-${slugify(name)}`}
+                  className={cn(styles.themeRow, selected && styles.themeCardSelected)}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    settings.setTheme(pack.id);
+                    setThemesOpen(false);
+                  }}
+                  data-testid={`appearance-theme-row-${pack.id}`}
                 >
-                  <span className={styles.choiceTitleRow}>
-                    <span className={styles.themeName}>{name}</span>
-                    {enabled ? (
-                      <span className={styles.inlineActions}>
-                        <span className={styles.themeCaption}>Included</span>
-                        <Icon name="check" size="sm" className={styles.checkIcon} />
-                      </span>
-                    ) : (
-                      <span className={styles.themeCaption}>Not in this build</span>
-                    )}
+                  <span className={styles.themeRowLabel}>
+                    <ThemeDots theme={pack.id} mode={settings.resolvedMode} />
+                    <span className={styles.themeName}>{pack.label}</span>
                   </span>
+                  {selected ? (
+                    <Icon name="check" size="sm" className={styles.checkIcon} />
+                  ) : (
+                    <span className={styles.themeCaption}>Preview</span>
+                  )}
                 </button>
               );
             })}

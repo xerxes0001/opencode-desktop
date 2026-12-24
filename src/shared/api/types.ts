@@ -606,3 +606,43 @@ export interface LocatedEnvelope<T> {
   location?: LocationRef;
   data: T;
 }
+
+export interface PtySize {
+  rows: number;
+  cols: number;
+}
+
+export interface PtyInfo {
+  id: string;
+  title: string;
+  command: string;
+  args: string[];
+  cwd: string;
+  status: 'running' | 'exited';
+  pid: number;
+  exitCode?: number;
+  sessionID?: string;
+  foregroundProcess?: string | null;
+  size?: PtySize;
+  output?: { head: number; tail: number };
+  [key: string]: unknown;
+}
+
+export interface CreatePtyInput {
+  command?: string;
+  args?: string[];
+  cwd?: string;
+  title?: string;
+  env?: Record<string, string>;
+  size?: PtySize;
+}
+
+export interface UpdatePtyInput {
+  title?: string;
+  size?: PtySize;
+}
+
+export interface PtyConnectToken {
+  ticket: string;
+  expires_in: number;
+}

@@ -35,6 +35,7 @@ import {
   VoiceScreen,
 } from '../features/group-d';
 import { initConnection, useConnection } from '../shared/state/connection';
+import { TerminalScreen } from '../features/terminal';
 import { ToastHost } from '../shared/ui';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { AppShell } from './AppShell';
@@ -88,6 +89,7 @@ export function AppRoutes() {
         <Route path="session/:id" element={guarded(<ConversationScreen />)} />
         <Route path="session/:id/changes" element={guarded(<ReviewScreen />)} />
         <Route path="requests" element={guarded(<RequestsScreen />)} />
+        <Route path="terminal" element={guarded(<TerminalScreen />)} />
 
         <Route element={<Protected />}>
           <Route path="settings" element={<SettingsHubScreen />} />

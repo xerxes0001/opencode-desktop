@@ -9,6 +9,7 @@ import {
 import type {
   ActiveSessionStatus,
   AgentInfo,
+  CreatePtyInput,
   CreateSessionInput,
   FileDiff,
   FormAnswer,
@@ -25,11 +26,14 @@ import type {
   ProjectInfo,
   PromptDelivery,
   PromptInput,
+  PtyConnectToken,
+  PtyInfo,
   SavedPermission,
   ServerInfo,
   SessionInfo,
   SessionListParams,
   SessionListResponse,
+  UpdatePtyInput,
 } from './types';
 
 export { probeInfo };
@@ -378,6 +382,74 @@ export const api = {
     );
     const data = unwrapData<FileDiff[] | undefined>(response);
     return Array.isArray(data) ? data : Array.isArray(response) ? response : [];
+  },
+
+  async listPtys(location?: string | { directory?: string }): Promise<PtyInfo[]> {
+    const response = await requestJson<{ data?: PtyInfo[] } | PtyInfo[]>(
+      requireConnection(),
+      '/api/pty',
+      { query: locationQuery(location) },
+    );
+    const data = unwrapData<PtyInfo[] | undefined>(response);
+    return Array.isArray(data) ? data : Array.isArray(response) ? response : [];
+  },
+
+  async createPty(
+    input: CreatePtyInput = {},
+    location?: string | { directory?: string },
+  ): Promise<PtyInfo> {
+    const response = await requestJson<{ data: PtyInfo }>(
+      requireConnection(),
+      '/api/pty',
+      { method: 'POST', body: input, query: locationQuery(location) },
+    );
+    return unwrapData<PtyInfo>(response);
+  },
+
+  async getPty(id: string, location?: string | { directory?: string }): Promise<PtyInfo> {
+    const response = await requestJson<{ data: PtyInfo }>(
+      requireConnection(),
+      `/api/pty/${encodeURIComponent(id)}`,
+      { query: locationQuery(location) },
+    );
+    return unwrapData<PtyInfo>(response);
+  },
+
+  async updatePty(
+    id: string,
+    patch: UpdatePtyInput,
+    location?: string | { directory?: string },
+  ): Promise<PtyInfo> {
+    const response = await requestJson<{ data: PtyInfo }>(
+      requireConnection(),
+      `/api/pty/${encodeURIComponent(id)}`,
+      { method: 'PUT', body: patch, query: locationQuery(location) },
+    );
+    return unwrapData<PtyInfo>(response);
+  },
+
+  async deletePty(id: string, location?: string | { directory?: string }): Promise<void> {
+    await requestVoid(
+      requireConnection(),
+      `/api/pty/${encodeURIComponent(id)}`,
+      { method: 'DELETE', query: locationQuery(location) },
+    );
+  },
+
+  async createPtyConnectToken(
+    id: string,
+    location?: string | { directory?: string },
+  ): Promise<PtyConnectToken> {
+    const response = await requestJson<{ data: PtyConnectToken }>(
+      requireConnection(),
+      `/api/pty/${encodeURIComponent(id)}/connect-token`,
+      {
+        method: 'POST',
+        headers: { 'x-opencode-ticket': '1' },
+        query: locationQuery(location),
+      },
+    );
+    return unwrapData<PtyConnectToken>(response);
   },
 };
 

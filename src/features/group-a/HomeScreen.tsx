@@ -131,6 +131,12 @@ export function HomeScreen() {
                 onClick={() => navigate('/conversations?focus=search')}
               />
               <IconButton
+                icon="terminalSquare"
+                aria-label="Terminal"
+                data-testid="home-terminal"
+                onClick={() => navigate('/terminal')}
+              />
+              <IconButton
                 icon="settings"
                 aria-label="Settings"
                 data-testid="home-settings"

@@ -38,6 +38,10 @@ function isTextFieldTarget(target: EventTarget | null): boolean {
   return false;
 }
 
+function isInsideXterm(target: EventTarget | null): boolean {
+  return target instanceof Element && Boolean(target.closest('.xterm'));
+}
+
 function hasOpenOverlay(): boolean {
   if (typeof document === 'undefined') return false;
   return Boolean(document.querySelector('[role="dialog"][aria-modal="true"], [role="menu"]'));
@@ -201,6 +205,9 @@ export function AppShortcuts() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key;
+      const active = document.activeElement;
+      // xterm owns all keys while focused (including Ctrl/Cmd+K, / and Escape).
+      if (isInsideXterm(event.target) || isInsideXterm(active)) return;
       if ((event.metaKey || event.ctrlKey) && !event.altKey && key.toLowerCase() === 'k') {
         event.preventDefault();
         if (!jumpOpenRef.current) {
@@ -212,7 +219,6 @@ export function AppShortcuts() {
 
       if (key === 'Escape') {
         if (event.defaultPrevented || hasOpenOverlay()) return;
-        const active = document.activeElement;
         if (
           active instanceof HTMLElement &&
           active !== document.body &&

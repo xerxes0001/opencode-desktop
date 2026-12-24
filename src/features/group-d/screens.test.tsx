@@ -50,6 +50,7 @@ function renderScreen(element: React.ReactNode, route: string) {
 function resetSettings() {
   updateSettings({
     mode: 'auto',
+    theme: 'graphite',
     textSize: 'default',
     reduceMotion: false,
     defaultModel: null,
@@ -211,14 +212,25 @@ describe('This app + About', () => {
 });
 
 describe('Appearance', () => {
-  it('locks selection to Graphite and marks other packs unavailable', () => {
+  it('shows Graphite selected by default and applies selectable theme packs', async () => {
+    const user = userEvent.setup();
     renderScreen(<AppearanceScreen />, '/settings/appearance');
     expect(screen.getByTestId('appearance-screen')).toBeInTheDocument();
     expect(screen.getByTestId('appearance-tab-colours')).toBeInTheDocument();
     expect(screen.getByTestId('theme-card-graphite')).toHaveAttribute('aria-pressed', 'true');
     const nord = screen.getByTestId('theme-card-nord');
-    expect(nord).toBeDisabled();
-    expect(nord).toHaveTextContent('Not in this build');
+    expect(nord).not.toBeDisabled();
+    expect(nord).toHaveTextContent('Nord');
+    expect(nord.querySelector('[data-theme-preview="nord"]')).toHaveAttribute(
+      'data-mode-preview',
+      'dark',
+    );
+
+    await user.click(nord);
+    expect(getSettingsSnapshot().theme).toBe('nord');
+    expect(document.documentElement.dataset.theme).toBe('nord');
+    expect(screen.getByTestId('theme-card-nord')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('theme-card-graphite')).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('applies mode, text size and reduce motion immediately', async () => {
@@ -238,17 +250,31 @@ describe('Appearance', () => {
     expect(document.documentElement.dataset.reduceMotion).toBe('true');
   });
 
-  it('opens the all-themes sheet honestly and closes', async () => {
+  it('lists all 31 theme packs in the sheet, selects one, and closes', async () => {
     const user = userEvent.setup();
     renderScreen(<AppearanceScreen />, '/settings/appearance');
     await user.click(screen.getByTestId('appearance-see-all-themes'));
     expect(await screen.findByTestId('appearance-themes-sheet')).toBeInTheDocument();
-    expect(screen.getByText(/Other theme packs are deferred/)).toBeInTheDocument();
-    expect(screen.getByTestId('appearance-theme-row-dynamic')).toBeDisabled();
-    expect(screen.getByTestId('appearance-theme-row-graphite')).not.toBeDisabled();
+    expect(screen.getByText(/Choose from 31 theme packs/)).toBeInTheDocument();
+    expect(screen.getAllByTestId(/^appearance-theme-row-/)).toHaveLength(31);
+    expect(screen.getByTestId('appearance-theme-row-dynamic')).not.toBeDisabled();
+    expect(screen.getByTestId('appearance-theme-row-graphite')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
     const closeButtons = screen.getAllByRole('button', { name: 'Close' });
     await user.click(closeButtons[closeButtons.length - 1]);
     await waitFor(() => expect(screen.queryByTestId('appearance-themes-sheet')).not.toBeInTheDocument());
+
+    await user.click(screen.getByTestId('appearance-see-all-themes'));
+    const dynamic = await screen.findByTestId('appearance-theme-row-dynamic');
+    await user.click(dynamic);
+    await waitFor(() =>
+      expect(screen.queryByTestId('appearance-themes-sheet')).not.toBeInTheDocument(),
+    );
+    expect(getSettingsSnapshot().theme).toBe('dynamic');
+    expect(document.documentElement.dataset.theme).toBe('dynamic');
   });
 
   it('shows Solid selected and deferred styles disabled', async () => {

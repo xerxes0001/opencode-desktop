@@ -135,4 +135,64 @@ describe('HTTP helpers', () => {
       expect(String(error)).not.toContain('fake-test-password');
     }
   });
+
+  it('uses authenticated PTY REST routes and requests connect tickets with the ticket header', async () => {
+    const pty = (overrides: Record<string, unknown> = {}) => ({
+      id: 'pty_1',
+      title: 'Shell',
+      command: '/usr/bin/bash',
+      args: ['-l'],
+      cwd: '/work',
+      status: 'running',
+      pid: 42,
+      ...overrides,
+    });
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = init?.method ?? 'GET';
+      const headers = init?.headers as Record<string, string>;
+      expect(headers.Authorization).toBe(`Basic ${btoa('opencode:fake-test-password')}`);
+      if (url === 'http://example.test:4097/api/pty' && method === 'GET') {
+        return jsonResponse({ data: [pty()] });
+      }
+      if (url === 'http://example.test:4097/api/pty' && method === 'POST') {
+        expect(JSON.parse(String(init?.body))).toEqual({});
+        return jsonResponse({ data: pty({ id: 'pty_new' }) }, 201);
+      }
+      if (url === 'http://example.test:4097/api/pty/pty_1' && method === 'GET') {
+        return jsonResponse({ data: pty() });
+      }
+      if (url === 'http://example.test:4097/api/pty/pty_1' && method === 'PUT') {
+        expect(JSON.parse(String(init?.body))).toEqual({ size: { rows: 30, cols: 100 } });
+        return jsonResponse({ data: pty({ size: { rows: 30, cols: 100 } }) });
+      }
+      if (url === 'http://example.test:4097/api/pty/pty_1' && method === 'DELETE') {
+        return new Response(null, { status: 204 });
+      }
+      if (
+        url === 'http://example.test:4097/api/pty/pty_1/connect-token' &&
+        method === 'POST'
+      ) {
+        expect(headers['x-opencode-ticket']).toBe('1');
+        return jsonResponse({ data: { ticket: 'ticket-123', expires_in: 60 } });
+      }
+      return jsonResponse({}, 404);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    setApiConnection(connection);
+
+    expect((await api.listPtys())[0].id).toBe('pty_1');
+    expect((await api.createPty({})).id).toBe('pty_new');
+    expect((await api.getPty('pty_1')).cwd).toBe('/work');
+    expect((await api.updatePty('pty_1', { size: { rows: 30, cols: 100 } })).size).toEqual({
+      rows: 30,
+      cols: 100,
+    });
+    await api.deletePty('pty_1');
+    expect(await api.createPtyConnectToken('pty_1')).toEqual({
+      ticket: 'ticket-123',
+      expires_in: 60,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+  });
 });

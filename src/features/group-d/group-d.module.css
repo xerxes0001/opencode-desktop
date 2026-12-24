@@ -75,6 +75,12 @@
   gap: var(--space-3);
 }
 
+.stackGap2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .stackGap4 {
   display: flex;
   flex-direction: column;
@@ -246,9 +252,57 @@
   border: 2px solid var(--color-accent);
 }
 
-.themeCardDisabled {
-  opacity: var(--alpha-disabled);
-  cursor: default;
+.themeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--size-target);
+  text-align: left;
+  background: var(--color-surface-2);
+  border: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-panel);
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-1);
+}
+
+.themeRow:hover {
+  background: var(--color-hover);
+}
+
+.themeRowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.themeDots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+.themeDotSurface,
+.themeDotAccent,
+.themeDotPartner {
+  width: var(--size-swatch-dot);
+  height: var(--size-swatch-dot);
+  border-radius: var(--radius-pill);
+}
+
+.themeDotSurface {
+  background: var(--color-surface-3);
+}
+
+.themeDotAccent {
+  background: var(--color-accent);
+}
+
+.themeDotPartner {
+  background: var(--color-partner);
 }
 
 .swatch {
@@ -297,13 +351,6 @@
   height: var(--size-swatch-dot);
   border-radius: var(--radius-pill);
   background: var(--color-partner);
-}
-
-.swatchDotNeutral {
-  width: var(--size-swatch-dot);
-  height: var(--size-swatch-dot);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-3);
 }
 
 .themeName {
