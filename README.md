@@ -6,6 +6,15 @@ A clean-room, browser-first desktop client for **OpenCode 2** servers, built wit
 
 The browser build on the Vite dev server is the verified target. A Tauri 2 wrapper configuration is included for packaging on a real laptop later; see [Wrapping with Tauri 2 later](#wrapping-with-tauri-2-later).
 
+## What it does
+
+- **Server profiles and pairing** — first-run flow, saved server list, Add/Edit server with pairing-code paste or manual address/username/password entry, probe-before-save, and a Home server switcher.
+- **Conversations** — Home and All conversations with search and running-session filtering, per-session and new-conversation drafts, inline decision cards, and a new-conversation flow with default model/agent support.
+- **Live conversation view** — SSE streaming assistant text and reasoning, Markdown, tool and shell cards, transcript notices/markers, Stop/steer/queue, pending/offline sends, jump-to-latest, and conversation rename/delete.
+- **Composer and attachments** — Enter to send, Shift+Enter for a newline, Ctrl/Cmd+Enter to force-send, up to five attachments (20 MB each) with image previews, and per-conversation draft-plus-attachment persistence with a visible 2 MB per-draft storage budget warning.
+- **Requests and review** — Requests hub for pending permissions and forms; permission review sheet with Allow once / Always allow / Reject; dynamic form renderer; Changes/Review with file list, unified/split diffs, viewed state, local comments, copy patch, ask-about-file, and sending review comments.
+- **Settings and desktop conveniences** — searchable settings hub, agent and conversation defaults, Graphite light/dark appearance, notification preferences, honest voice-unavailable screen, model picker with thinking variants, explicit opt-in browser notifications when the tab is unfocused, and global keyboard shortcuts.
+
 ## Running it on your own machine
 
 Install the OpenCode agent on that machine, start it so it listens on 127.0.0.1:4097, run npm install and npm run dev here, open the app and enter that address.
@@ -33,6 +42,23 @@ The server must be an OpenCode 2 server with HTTP Basic auth (verified live agai
 | `npm run typecheck` | TypeScript project build check |
 | `npm test` | Vitest unit tests (jsdom) |
 | `npm run lint:tokens` | Fail on raw colour literals or raw font-size values outside `src/shared/tokens.css` |
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `src/app/` | App shell, routing, error boundary, global shortcuts and notification host |
+| `src/features/group-a/` | Welcome, servers, server editor/switch, Home, All conversations, New conversation |
+| `src/features/group-b/` | Conversation screen, transcript projection, streaming, tool/shell cards, composer, drafts and attachments |
+| `src/features/group-c/` | Requests hub, permission/form cards and renderer, Changes/Review and review storage |
+| `src/features/group-d/` | Settings hub and screens, appearance, notifications, model picker, voice placeholder and About |
+| `src/shared/` | Graphite tokens, UI primitives, API/SSE/diff clients, storage/state stores and utilities |
+| `docs/phase-1-spec.md` | Locked product, interaction and honesty contract |
+| `src-tauri/tauri.conf.json` | Tauri 2 wrapper configuration for later desktop packaging |
+
+## Verification
+
+The browser build on the Vite dev server is the verified target; no packaged Tauri binary is produced in this repository yet. Current automated coverage is 21 Vitest files with 149 tests (`npm test`) spanning URL/pairing parsing, HTTP/SSE/diff clients, draft persistence limits, transcript projection, notifications, shortcuts, permissions/forms, review storage and settings/model-picker screens. `npm run lint:tokens`, `npm run typecheck` and `npm run build` cover token discipline, types and the production bundle.
 
 ## Configuration and local data
 
@@ -82,3 +108,7 @@ On a real laptop:
 4. Develop with `npx tauri dev`; package with `npm run build && npx tauri build`.
 
 Before shipping a packaged desktop app, migrate profile secrets from `localStorage` to Tauri Store/keyring-backed secure storage, tighten the CSP as needed, and add proper signing/notarization and app icons. Packaging, secure storage migration, and verifying Web Notifications permission/rendering inside a packaged Tauri webview (plus true background checks) are deferred, not done here.
+
+## License and credits
+
+Released under the [MIT License](LICENSE) — Copyright (c) 2026 VIBE TECHNOLOGIES, LLC. OpenCode Desktop is an unofficial desktop client inspired by the OpenCode mobile interface (`dzianisv/opencode-mobile`) and built from the separate specification in [`docs/phase-1-spec.md`](docs/phase-1-spec.md).
