@@ -548,7 +548,9 @@ export function ConversationScreen() {
     if (sendingRef.current) return;
     const rawText = draftRef.current;
     const trimmed = rawText.trim();
-    const files = attachmentsRef.current.length ? attachmentsRef.current : undefined;
+    const sentAttachments = attachmentsRef.current;
+    const files = sentAttachments.length ? sentAttachments : undefined;
+    const targetSession = sessionId;
     if (!trimmed && !files?.length) return;
     setSendError(null);
     setPromptError(null);
@@ -576,7 +578,15 @@ export function ConversationScreen() {
         files,
         delivery: delivery ?? (isBusyRef.current ? 'steer' : undefined),
       });
-      clearDraftState();
+      // The composer stays editable while the POST is in flight, so only clear the draft that
+      // was actually sent. Anything typed, attached or switched to meanwhile stays put.
+      if (
+        sessionRef.current === targetSession &&
+        draftRef.current.trim() === trimmed &&
+        attachmentsRef.current === sentAttachments
+      ) {
+        clearDraftState();
+      }
       forceFollowRef.current = true;
     } catch (cause) {
       const app = toAppError(cause);
