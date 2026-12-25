@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import type { PermissionRequest } from '../../../shared/api/types';
@@ -20,9 +20,18 @@ const request: PermissionRequest = {
   source: { type: 'tool', messageID: 'msg_1', id: 'call_1' },
 };
 
+const nextRequest: PermissionRequest = {
+  id: 'per_sheet_2',
+  sessionID: 'ses_1',
+  action: 'read',
+  resources: ['src/index.ts'],
+  message: 'Read the entry point.',
+};
+
 describe('PermissionSheet', () => {
   afterEach(() => {
     removePermission(request.id);
+    removePermission(nextRequest.id);
     closeApprovalSheet();
   });
 
@@ -54,6 +63,26 @@ describe('PermissionSheet', () => {
     expect(screen.getByTestId('permission-reject-send')).toBeInTheDocument();
     await user.click(screen.getByTestId('permission-reject-back'));
     expect(screen.getByTestId('permission-allow-once')).toBeInTheDocument();
+  });
+
+  it('does not carry reject mode or typed text into the next queued request', async () => {
+    const user = userEvent.setup();
+    openPermissionSheet(request);
+    render(
+      <MemoryRouter initialEntries={['/requests']}>
+        <PermissionSheetHost />
+      </MemoryRouter>,
+    );
+    await user.click(screen.getByTestId('permission-reject'));
+    await user.type(screen.getByTestId('permission-reject-message'), 'use pnpm instead');
+    expect(screen.getByTestId('permission-reject-send')).toBeInTheDocument();
+
+    // Answering this ask opens the next queued one in the same host.
+    act(() => openPermissionSheet(nextRequest));
+
+    expect(screen.getByTestId('permission-title')).toHaveTextContent('Read `src/index.ts`?');
+    expect(screen.getByTestId('permission-allow-once')).toBeInTheDocument();
+    expect(screen.queryByTestId('permission-reject-message')).not.toBeInTheDocument();
   });
 
   it('shows the always-allow confirmation dialog', async () => {
