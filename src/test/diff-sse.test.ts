@@ -49,6 +49,52 @@ describe('unified diff parsing', () => {
     expect(fallback.hunks).toEqual([]);
   });
 
+  it('keeps hunk content that looks like a file header', () => {
+    // A removed `-- note` line arrives as `--- note` and an added `++ i;` as `+++ i;`;
+    // treating those as headers used to cut the rest of the hunk out of the review diff.
+    const patch = [
+      'diff --git a/db/schema.sql b/db/schema.sql',
+      '--- a/db/schema.sql',
+      '+++ b/db/schema.sql',
+      '@@ -1,4 +1,4 @@',
+      ' select 1;',
+      '--- old comment',
+      '+++ counter;',
+      ' select 2;',
+      ' select 3;',
+    ].join('\n');
+    const parsed = parseUnifiedPatch(patch);
+    expect(parsed.hunks).toHaveLength(1);
+    expect(parsed.hunks[0].lines.map((line) => `${line.kind}:${line.text}`)).toEqual([
+      'context:select 1;',
+      'deletion:-- old comment',
+      'addition:++ counter;',
+      'context:select 2;',
+      'context:select 3;',
+    ]);
+    expect(parsed.hunks[0].lines[1]).toMatchObject({ oldNo: 2 });
+    expect(parsed.hunks[0].lines[2]).toMatchObject({ newNo: 2 });
+    expect(parsed.additions).toBe(1);
+    expect(parsed.deletions).toBe(1);
+  });
+
+  it('still reads a --- / +++ pair after a completed hunk as the next file header', () => {
+    const patch = [
+      '@@ -1,1 +1,1 @@',
+      '-a',
+      '+b',
+      '--- a/second.txt',
+      '+++ b/second.txt',
+      '@@ -1,1 +1,1 @@',
+      '-c',
+      '+d',
+    ].join('\n');
+    const parsed = parseUnifiedPatch(patch);
+    expect(parsed.hunks).toHaveLength(2);
+    expect(parsed.hunks[0].lines.map((line) => line.kind)).toEqual(['deletion', 'addition']);
+    expect(parsed.hunks[1].lines.map((line) => line.kind)).toEqual(['deletion', 'addition']);
+  });
+
   it('aligns additions and deletions for split view', () => {
     const parsed = parseUnifiedPatch(SAMPLE_PATCH);
     const rows = toSplitRows(parsed.hunks[0]);
