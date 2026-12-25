@@ -555,7 +555,7 @@ export function ConversationScreen() {
 
     if (connectionStatusRef.current === 'offline') {
       const item: OfflineQueueItem = {
-        id: newId('prompt'),
+        id: newId('msg'),
         text: trimmed,
         files,
         createdAt: Date.now(),
@@ -571,7 +571,7 @@ export function ConversationScreen() {
     setSending(true);
     try {
       await sendPromptRequest({
-        id: newId('prompt'),
+        id: newId('msg'),
         text: trimmed,
         files,
         delivery: delivery ?? (isBusyRef.current ? 'steer' : undefined),
