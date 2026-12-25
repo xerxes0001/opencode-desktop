@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, setApiConnection, type InboxItem, type SessionInfo } from '../../../shared/api';
@@ -164,6 +164,35 @@ describe('ConversationScreen drafts and attachments', () => {
     expect(screen.queryByText('note.txt')).not.toBeInTheDocument();
     expect(storage.readJson(STORAGE_KEYS.drafts, {})).toEqual({ other: 'keep me' });
     expect(storage.readJson(STORAGE_KEYS.draftAttachments, {})).toEqual({});
+  });
+
+  it('keeps text typed while the send request is still in flight', async () => {
+    const sessionId = 'ses_draft_in_flight';
+    const sendPrompt = mockConversationApi(sessionId);
+    let finishSend: (item: InboxItem) => void = () => {};
+    sendPrompt.mockImplementation(
+      () =>
+        new Promise<InboxItem>((resolve) => {
+          finishSend = resolve;
+        }),
+    );
+
+    const { input } = await renderConversation(sessionId);
+    fireEvent.change(input, { target: { value: 'first message' } });
+    fireEvent.click(screen.getByTestId('chat-send-button'));
+    await waitFor(() => expect(sendPrompt).toHaveBeenCalledTimes(1));
+
+    // The composer stays editable, so the next line can be typed before the POST resolves.
+    fireEvent.change(input, { target: { value: 'first message\nsecond message' } });
+
+    await act(async () => {
+      finishSend(makeInboxItem(sessionId));
+    });
+
+    expect(input).toHaveValue('first message\nsecond message');
+    expect(storage.readJson(STORAGE_KEYS.drafts, {})).toEqual({
+      [sessionId]: 'first message\nsecond message',
+    });
   });
 
   it('warns visibly when a draft is over the 2 MB limit and leaves the previous saved copy intact', async () => {
