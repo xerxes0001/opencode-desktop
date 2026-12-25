@@ -47,5 +47,9 @@ export function PermissionSheetHost() {
   });
 
   if (!sheet || sheet.kind !== 'permission') return null;
-  return <PermissionSheet request={sheet.request} origin={sheet.origin} />;
+  // Keyed by request so answering one ask never carries its sheet state (reject mode,
+  // typed message, last attempt) into the next queued request.
+  return (
+    <PermissionSheet key={sheet.request.id} request={sheet.request} origin={sheet.origin} />
+  );
 }
