@@ -42,10 +42,29 @@ export function parseUnifiedPatch(patch: string): ParsedPatch {
   let oldNo = 0;
   let newNo = 0;
   let parsedAnyHunk = false;
+  let consumedOld = 0;
+  let consumedNew = 0;
+  // `--- ` / `+++ ` lines are file headers only where a header can appear: before any hunk,
+  // right after a git header, or once the current hunk has all its declared lines. Inside a
+  // hunk the same text is ordinary content — a removed `-- note` line reads as `--- note` and
+  // an added `++ i;` reads as `+++ i;` — and treating those as headers dropped the rest of
+  // the hunk from the review diff.
+  let inHeaderSection = true;
+
+  const hunkComplete = () =>
+    current !== null && consumedOld >= current.oldLines && consumedNew >= current.newLines;
 
   const lines = (patch ?? '').split('\n');
   for (const raw of lines) {
-    if (raw.startsWith('diff --git ') || raw.startsWith('index ') || raw.startsWith('--- ') || raw.startsWith('+++ ')) {
+    if (raw.startsWith('diff --git ') || raw.startsWith('index ')) {
+      current = null;
+      inHeaderSection = true;
+      continue;
+    }
+    if (
+      (inHeaderSection || hunkComplete()) &&
+      (raw.startsWith('--- ') || raw.startsWith('+++ '))
+    ) {
       current = null;
       continue;
     }
@@ -63,9 +82,13 @@ export function parseUnifiedPatch(patch: string): ParsedPatch {
       };
       hunks.push(current);
       parsedAnyHunk = true;
+      consumedOld = 0;
+      consumedNew = 0;
+      inHeaderSection = false;
       continue;
     }
     if (!current) continue;
+    inHeaderSection = false;
     if (raw.startsWith('\\')) {
       current.lines.push({ kind: 'meta', text: raw, raw });
       continue;
@@ -73,12 +96,12 @@ export function parseUnifiedPatch(patch: string): ParsedPatch {
     if (raw === '') {
       // Blank context line at the end of a patch is often just the trailing newline; only add if
       // we are still inside a hunk with remaining lines.
-      const consumedOld = current.lines.filter((l) => l.kind === 'context' || l.kind === 'deletion').length;
-      const consumedNew = current.lines.filter((l) => l.kind === 'context' || l.kind === 'addition').length;
       if (consumedOld < current.oldLines || consumedNew < current.newLines) {
         current.lines.push({ kind: 'context', oldNo, newNo, text: '', raw: ' ' });
         oldNo++;
         newNo++;
+        consumedOld++;
+        consumedNew++;
       }
       continue;
     }
@@ -87,14 +110,18 @@ export function parseUnifiedPatch(patch: string): ParsedPatch {
       additions++;
       current.lines.push({ kind: 'addition', newNo, text: raw.slice(1), raw });
       newNo++;
+      consumedNew++;
     } else if (prefix === '-') {
       deletions++;
       current.lines.push({ kind: 'deletion', oldNo, text: raw.slice(1), raw });
       oldNo++;
+      consumedOld++;
     } else if (prefix === ' ') {
       current.lines.push({ kind: 'context', oldNo, newNo, text: raw.slice(1), raw });
       oldNo++;
       newNo++;
+      consumedOld++;
+      consumedNew++;
     } else {
       // Tolerate malformed lines as meta rather than dropping them.
       current.lines.push({ kind: 'meta', text: raw, raw });
